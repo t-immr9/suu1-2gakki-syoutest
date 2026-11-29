@@ -18,6 +18,7 @@
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
 .fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
+.cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .ladder{border-collapse:collapse;margin:4px 0 4px 1.4em}.ladder td{padding:0 6px;font-family:"Times New Roman",serif;font-size:1.1rem;line-height:1.5}.ladder td.lp{text-align:right}.ladder td.lb2{border-left:2px solid #334155;border-bottom:2px solid #334155}.ladder td.lr{padding-left:8px}
 </style></head><body>
 <header><div class="wrap"><h1>数学I　鋭角の三角比</h1><p>Active Recall + 確認小テスト</p></div></header><main class="wrap">
@@ -142,14 +143,39 @@ document.querySelectorAll("[data-tex]").forEach(el=>{el.innerHTML=KX(el.dataset.
 const META={set:"M1-3-01-ACUTETRIG",code:"E3-01",nq:4};
 // 辺の長さは [係数, √の中]（√ がないときは √の中 = 1）
 // 図の向きは確認テストと同じ：(1) A 左下・C 右下・B 右上、(2) 傾いた三角形、(3) A 下・C 左上・B 右
+// ---- Active Recall の図（インラインの SVG。文字は KaTeX を重ねる） ----
+// 辺の色：斜辺＝青、対辺＝赤、隣辺＝緑。色だけに頼らず、太い線と「斜辺」などの文字でも示す
+const SIDE={斜辺:"#1d4ed8",対辺:"#c2410c",隣辺:"#047857"};
+function cfig(W,H,inner,labels,cls){const F=x=>x.toFixed(1);return "<div class='tri cfig"+(cls?" "+cls:"")+"' style='aspect-ratio:"+W+"/"+H+"'><svg viewBox='0 0 "+W+" "+H+"' aria-hidden='true'>"+inner+"</svg>"+labels.map(l=>"<span class='lb' style='left:"+F(l[0]/W*100)+"%;top:"+F(l[1]/H*100)+"%"+(l[3]?";color:"+l[3]:"")+"'>"+(l[4]?l[2]:KX(l[2]))+"</span>").join("")+"</div>"}
+const ln=(p,q,c,w)=>"<line x1='"+p[0]+"' y1='"+p[1]+"' x2='"+q[0]+"' y2='"+q[1]+"' stroke='"+c+"' stroke-width='"+w+"' stroke-linecap='round'/>";
+const ra=(c,dx,dy,k)=>"<polyline points='"+(c[0]+dx*k)+","+c[1]+" "+(c[0]+dx*k)+","+(c[1]+dy*k)+" "+c[0]+","+(c[1]+dy*k)+"' fill='none' stroke='#172033' stroke-width='1.6'/>";
+// ∠C=90° の直角三角形。hl に {AB:"斜辺", BC:"対辺", AC:"隣辺"} の一部を渡すと、その辺を太く色付けして名前を書く
+function rtFig(hl){hl=hl||{};const A=[40,170],C=[250,170],B=[250,45],P={A,B,C},INK="#172033";
+ const sides={AB:[A,B,[128,92]],BC:[B,C,[284,108]],AC:[A,C,[145,196]]};
+ let s="<polygon points='40,170 250,45 250,170' fill='none' stroke='"+INK+"' stroke-width='2.5'/>"+ra(C,-1,-1,14)+"<path d='M68,170 A28,28 0 0 0 64.1,155.7' fill='none' stroke='"+INK+"' stroke-width='1.8'/>";
+ const lab=[[24,184,"\\mathrm{A}"],[262,34,"\\mathrm{B}"],[264,184,"\\mathrm{C}"],[90,158,"A"]];
+ for(const k in hl){const[p,q,pos]=sides[k],col=SIDE[hl[k]];s+=ln(p,q,col,7);lab.push([pos[0],pos[1],"<b>"+hl[k]+"</b>",col,1])}
+ return cfig(300,210,s,lab)}
+// 大きさのちがう2つの直角三角形（角 A が同じ）
+function simFig(){const INK="#172033";const s="<polygon points='30,180 270,180 270,40' fill='none' stroke='"+INK+"' stroke-width='2.5'/>"+ln([150,180],[150,110],INK,2.5)+ra([270,180],-1,-1,13)+ra([150,180],-1,-1,11)+"<path d='M60,180 A30,30 0 0 0 55.9,164.9' fill='none' stroke='"+INK+"' stroke-width='1.8'/>";
+ return cfig(300,205,s,[[16,192,"\\mathrm{A}"],[143,98,"\\mathrm{B}"],[150,196,"\\mathrm{C}"],[282,30,"\\mathrm{D}"],[282,194,"\\mathrm{E}"],[82,168,"A"]])}
+// 三角定規の三角形。sides=true で辺の長さを書く
+function sq30(sides){const INK="#172033";
+ const a="<polygon points='20,150 193,150 193,50' fill='none' stroke='"+INK+"' stroke-width='2.5'/>"+ra([193,150],-1,-1,12)+"<path d='M52,150 A32,32 0 0 0 47.7,134' fill='none' stroke='"+INK+"' stroke-width='1.6'/><path d='M193,78 A28,28 0 0 1 168.8,64' fill='none' stroke='"+INK+"' stroke-width='1.6'/>";
+ const la=[[72,140,"30^\\circ"],[176,88,"60^\\circ"]].concat(sides?[[96,84,"2"],[106,168,"\\sqrt{3}"],[210,100,"1"]]:[]);
+ return "<div class='figRow'>"+cfig(225,180,a,la,"big")+"</div>"}
+function sq45(sides){const INK="#172033";
+ const b="<polygon points='20,150 140,150 140,30' fill='none' stroke='"+INK+"' stroke-width='2.5'/>"+ra([140,150],-1,-1,12)+"<path d='M52,150 A32,32 0 0 0 42.6,127.4' fill='none' stroke='"+INK+"' stroke-width='1.6'/><path d='M140,62 A32,32 0 0 1 117.4,52.6' fill='none' stroke='"+INK+"' stroke-width='1.6'/>";
+ const lb=[[66,138,"45^\\circ"],[124,74,"45^\\circ"]].concat(sides?[[62,80,"\\sqrt{2}"],[80,168,"1"],[156,90,"1"]]:[]);
+ return "<div class='figRow'>"+cfig(170,180,b,lb,"mid")+"</div>"}
 const D={cards:[
-["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で、$\\sin A$ はどの辺の比ですか。","$\\sin A=\\dfrac{\\mathrm{BC}}{\\mathrm{AB}}=\\dfrac{\\text{対辺}}{\\text{斜辺}}$ です。"],
-["同じ三角形で、$\\cos A$ はどの辺の比ですか。","$\\cos A=\\dfrac{\\mathrm{AC}}{\\mathrm{AB}}=\\dfrac{\\text{隣辺}}{\\text{斜辺}}$ です。"],
-["同じ三角形で、$\\tan A$ はどの辺の比ですか。","$\\tan A=\\dfrac{\\mathrm{BC}}{\\mathrm{AC}}=\\dfrac{\\text{対辺}}{\\text{隣辺}}$ です。"],
-["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で、斜辺・角 A の対辺・角 A の隣辺は、それぞれどの辺ですか。","斜辺は <b>AB</b>、対辺は <b>BC</b>、隣辺は <b>AC</b> です。"],
-["サイン・コサイン・タンジェントは、日本語では何といいますか。まとめて何といいますか。","サインは<b>正弦</b>、コサインは<b>余弦</b>、タンジェントは<b>正接</b>です。まとめて<b>三角比</b>といいます。"],
-["三角比の値は、何によって決まりますか。","鋭角 A の大きさ <b>だけ</b> で決まり、直角三角形の大きさに関係なく<b>一定の値</b>になります。"],
-["$30^\\circ,\\ 60^\\circ$ の直角三角形と、$45^\\circ$ の直角三角形の辺の比はいくつですか。","$30^\\circ,60^\\circ$ の直角三角形は $1:2:\\sqrt{3}$、$45^\\circ$ の直角三角形は $1:1:\\sqrt{2}$ です。"],
+["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で、$\\sin A$ はどの辺の比ですか。"+rtFig(),"$\\sin A=\\dfrac{\\mathrm{BC}}{\\mathrm{AB}}=\\dfrac{\\text{対辺}}{\\text{斜辺}}$ です。$\\sin$ はサイン（正弦）と読みます。"+rtFig({AB:"斜辺",BC:"対辺"})],
+["同じ三角形で、$\\cos A$ はどの辺の比ですか。"+rtFig(),"$\\cos A=\\dfrac{\\mathrm{AC}}{\\mathrm{AB}}=\\dfrac{\\text{隣辺}}{\\text{斜辺}}$ です。$\\cos$ はコサイン（余弦）と読みます。"+rtFig({AB:"斜辺",AC:"隣辺"})],
+["同じ三角形で、$\\tan A$ はどの辺の比ですか。"+rtFig(),"$\\tan A=\\dfrac{\\mathrm{BC}}{\\mathrm{AC}}=\\dfrac{\\text{対辺}}{\\text{隣辺}}$ です。$\\tan$ はタンジェント（正接）と読みます。"+rtFig({BC:"対辺",AC:"隣辺"})],
+["三角比の値は、何によって決まりますか。下の図の2つの直角三角形で考えましょう。"+simFig(),"鋭角 A の大きさ <b>だけ</b> で決まり、直角三角形の大きさに関係なく<b>一定の値</b>になります。<br>図では $\\dfrac{\\mathrm{BC}}{\\mathrm{AB}}=\\dfrac{\\mathrm{DE}}{\\mathrm{AD}}$ です。サイン・コサイン・タンジェントをまとめて<b>三角比</b>といいます。"+simFig()],
+["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で、斜辺・角 A の対辺・角 A の隣辺は、それぞれどの辺ですか。"+rtFig(),"斜辺は <b>AB</b>、対辺は <b>BC</b>、隣辺は <b>AC</b> です。"+rtFig({AB:"斜辺",BC:"対辺",AC:"隣辺"})],
+["$30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ の直角三角形の辺の比はいくつですか。"+sq30(false),"いちばん短い辺：斜辺：残りの辺 $=1:2:\\sqrt{3}$ です。"+sq30(true)],
+["$45^\\circ,\\ 45^\\circ,\\ 90^\\circ$ の直角三角形の辺の比はいくつですか。"+sq45(false),"$1:1:\\sqrt{2}$ です（斜辺が $\\sqrt{2}$）。"+sq45(true)],
 ["$\\sin30^\\circ,\\ \\cos45^\\circ,\\ \\tan60^\\circ$ の値はいくつですか。","$\\sin30^\\circ=\\dfrac{1}{2},\\ \\cos45^\\circ=\\dfrac{1}{\\sqrt{2}},\\ \\tan60^\\circ=\\sqrt{3}$ です。"]],
 sets:[
 {id:"A",tri:[{H:[3,1],J:[2,1],O:[1,5],ans:["√5/3","2/3","√5/2"]},{H:[1,13],J:[2,1],O:[3,1],ans:["3/√13","2/√13","3/2"]},{H:[4,1],J:[3,1],O:[1,7],ans:["√7/4","3/4","√7/3"]}],given:["c60","t30"]},
