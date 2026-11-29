@@ -16,9 +16,11 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
+.falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
+.expl .eqLine{overflow-x:auto;overflow-y:hidden}.trigT.tbl{max-width:420px}.trigT.tbl td{font-family:"Times New Roman",serif}
 .ladder{border-collapse:collapse;margin:4px 0 4px 1.4em}.ladder td{padding:0 6px;font-family:"Times New Roman",serif;font-size:1.1rem;line-height:1.5}.ladder td.lp{text-align:right}.ladder td.lb2{border-left:2px solid #334155;border-bottom:2px solid #334155}.ladder td.lr{padding-left:8px}
 </style></head><body>
 <header><div class="wrap"><h1>数学I　鋭角の三角比</h1><p>Active Recall + 確認小テスト</p></div></header><main class="wrap">
@@ -41,6 +43,8 @@ function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return
 function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
 function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
 function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+// メモ欄の注意書き（操作の説明だけ。解き方のヒントは書かない）
+const MEMO_OP="「✏️ メモを開く」を押すと，手書きのメモ欄が開きます。指やペンで書き，色は「黒」「赤」「青」で選びます。「消しゴム」「1つ戻す」「全消去」で消せます。";
 const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
 
 // ---- 答えの欄の種類 ----
@@ -56,13 +60,30 @@ sq:{keys:['7','8','9','4','5','6','1','2','3','0','√','/','⌫','clr','next'],
  press(v,k){const den=v.includes('/'),cur=den?v.slice(v.indexOf('/')+1):v;if(v.length>=10)return v;if(/^\d$/.test(k))return v+k;if(k==='√')return cur.includes('√')?v:v+'√';if(k==='/')return(den||v===''||v.endsWith('√'))?v:v+'/';return v},
  tex(v){if(v==='')return '';const pt=s=>{const i=s.indexOf('√'),c=i<0?s:s.slice(0,i),r=i<0?null:s.slice(i+1),t=c+(r===null?'':'\\sqrt{'+(r===''?SQ:r)+'}');return t===''?SQ:t};if(!v.includes('/'))return pt(v);const[n,d]=v.split('/');return '\\dfrac{'+pt(n)+'}{'+pt(d)+'}'},
  ok(v){return !!sqParse(v)}},
+// sqn：sq に「−」を足したもの（負の値も答える）
+sqn:{keys:['7','8','9','4','5','6','1','2','3','0','√','/','−','⌫','clr','next'],
+ press(v,k){if(k==='−')return v===''?'-':v;if(v.startsWith('-')){const r=T.sq.press(v.slice(1),k);return '-'+r}return T.sq.press(v,k)},
+ tex(v){if(v==='')return '';if(v.startsWith('-'))return '-'+(T.sq.tex(v.slice(1))||SQ);return T.sq.tex(v)},
+ ok(v){return !!sqParse(v)}},
+// dec：小数（「.」を最初に押すと「0.」、「−」のあとなら「−0.」）
+dec:{keys:['7','8','9','4','5','6','1','2','3','−','0','.','⌫','clr','next'],
+ press(v,k){if(v.length>=10)return v;if(/^\d$/.test(k)){if(v==='0')return k;if(v==='-0')return '-'+k;return v+k}if(k==='.'){if(v.includes('.'))return v;if(v===''||v==='-')return v+'0.';return v+'.'}if(k==='−')return v===''?'-':v;return v},
+ tex(v){return v===''?'':v==='-'?'-'+SQ:v},
+ ok(v){return /^-?\d+(\.\d+)?$/.test(v)}},
+// fa：三角比を選んで角度を入れる。値は「c36」の形（s=sin, c=cos, t=tan, r=1/tan）
+fa:{keys:['sin','cos','tan','1/tan','⌫','clr','7','8','9','4','5','6','1','2','3','0','next'],
+ press(v,k){const FK={'sin':'s','cos':'c','tan':'t','1/tan':'r'};if(FK[k])return FK[k]+v.replace(/^[sctr]/,'');if(/^\d$/.test(k)){const d=v.replace(/^[sctr]/,'');if(d.length>=2)return v;if(d===''&&k==='0')return v;return v+k}return v},
+ tex(v){if(v==='')return '';const f=/^[sctr]/.test(v)?v[0]:'',d=v.replace(/^[sctr]/,''),a=(d===''?SQ:d)+'^\\circ';return f==='s'?'\\sin '+a:f==='c'?'\\cos '+a:f==='t'?'\\tan '+a:f==='r'?'\\dfrac{1}{\\tan '+a+'}':SQ+'\\ '+a},
+ ok(v){return /^[sctr]\d{1,2}$/.test(v)&&+v.slice(1)>0&&+v.slice(1)<90}},
 fac:{keys:['7','8','9','4','5','6','1','2','3','0','^','・','⌫','clr','next'],
  press(v,k){const seg=v.split('・').pop();if(v.length>=18)return v;if(/^\d$/.test(k))return v+k;if(k==='^')return(seg===''||seg.includes('^'))?v:v+'^';if(k==='・')return(v===''||/[\^・]$/.test(v))?v:v+'・';return v},
  tex(v){if(v==='')return '';return v.split('・').map(s=>{if(s==='')return SQ;const[b,e]=s.split('^');return(b===''?SQ:b)+(e===undefined?'':'^{'+(e===''?SQ:e)+'}')}).join('\\cdot ')},
  ok(v){return /^\d+(\^\d+)?(・\d+(\^\d+)?)*$/.test(v)}}
 };
-function sqParse(v){const m=/^(\d*)(?:√(\d+))?(?:\/(\d*)(?:√(\d+))?)?$/.exec(v);if(!m)return null;const[,a,b,c,d]=m,den=v.includes('/');if(a===''&&b===undefined)return null;if(den&&c===''&&d===undefined)return null;
- const u={a:a===''?1:+a,aw:a,b:b===undefined?1:+b,br:b!==undefined,c:den?(c===''?1:+c):1,cw:den?c:'',d:d===undefined?1:+d,dr:d!==undefined,den};if(u.c===0||u.d===0||u.b===0)return null;return u}
+function sqParse(v){const neg=v.startsWith('-');if(neg)v=v.slice(1);const m=/^(\d*)(?:√(\d+))?(?:\/(\d*)(?:√(\d+))?)?$/.exec(v);if(!m)return null;const[,a,b,c,d]=m,den=v.includes('/');if(a===''&&b===undefined)return null;if(den&&c===''&&d===undefined)return null;
+ const u={a:a===''?1:+a,aw:a,b:b===undefined?1:+b,br:b!==undefined,c:den?(c===''?1:+c):1,cw:den?c:'',d:d===undefined?1:+d,dr:d!==undefined,den,s:neg?-1:1};if(u.c===0||u.d===0||u.b===0)return null;return u}
+// 値の符号（0 は 0）
+function sgnOf(u){return u.a===0?0:u.s}
 // 値の2乗を [分子, 分母] で表す（三角比の値はすべて正）
 function sq2(u){return[u.a*u.a*u.b,u.c*u.c*u.d]}
 function same(p,q){return p[0]*q[1]===q[0]*p[1]}
@@ -82,7 +103,11 @@ function facCheck(v,N){const f=v.split('・').map(s=>{const[b,e]=s.split('^');re
  return ''}
 function checkField(f,v){
  if(f.type==='int'){const ok=+v===+f.ans;return{ok,why:ok?'':(f.why?f.why(+v):'')}}
- if(f.type==='sq'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}const a=(f.alt||[]).find(x=>same(sq2(u),x.v));return{ok:false,why:a?a.m:(f.why||'')}}
+ if(f.type==='sq'||f.type==='sqn'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))&&sgnOf(u)===sgnOf(w)){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}
+  if(same(sq2(u),sq2(w)))return{ok:false,why:f.signWhy||'符号を確かめましょう。'};
+  const a=(f.alt||[]).find(x=>same(sq2(u),x.v)&&sgnOf(u)===(x.s===undefined?1:x.s)*(u.a===0?0:1));if(a)return{ok:false,why:a.m};return{ok:false,why:typeof f.why==='function'?f.why(u):(f.why||'')}}
+ if(f.type==='dec'){const x=+v,ok=Math.abs(x-+f.ans)<1e-9;return{ok,why:ok?'':(f.why?f.why(x,v):'')}}
+ if(f.type==='fa'){const ok=v===f.ans;return{ok,why:ok?'':(f.why?f.why(v):'')}}
  if(f.type==='fac'){const w=facCheck(v,f.N);return{ok:!w,why:w}}
  return{ok:false,why:''}}
 
@@ -105,13 +130,13 @@ function renderEntry(res){const q=qs[qi],num=q.kind==="num",box=$("#fields");
  else{box.className="fields"+(locked?" readonly":"");box.style.setProperty("--nf",q.cols||q.fields.length);box.innerHTML=q.fields.map((f,i)=>fieldBtn(q,i,res)).join("")}
  const pv=$("#preview");if(q.preview){pv.className="preview";pv.innerHTML=KX(previewTeX(q))}else pv.className="preview hidden";
  if(!locked)buildInputKeys()}
-const KL={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
+const KL={"sin":"sin","cos":"cos","tan":"tan","1/tan":"<span class='fracKey' style='font-size:1rem'>1/tan</span>",".":"<span class='dotKey'>.</span><span class='keySub'>小数点</span>","⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
 const KA={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ","√":"ルート","/":"分数","^":"累乗","・":"かける","−":"マイナス"};
-function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'>"+(KL[k]||k)+"</button>").join("")}
+function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2,full=ks.length%3===1;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+(["sin","cos","tan","1/tan"].includes(k)?" fnKey":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'"+(k==="next"&&full?" style='grid-column:1/-1'":"")+">"+(KL[k]||k)+"</button>").join("")}
 function showQ(){const q=qs[qi],isNum=q.kind==="num";locked=false;vals=isNum?q.fields.map(()=>""):[""];active=0;order=isNum?[]:(q.fixed?[...q.options]:shuffle(q.options));$("#qnum").textContent=(qi+1)+" / "+qs.length+"　"+q.label+"（"+q.points+"点）";$("#scoreNow").textContent=score+" / 10点";$("#qbar").style.width=(qi/qs.length*100)+"%";$("#question").innerHTML="<div class='lead'>"+tx(q.lead)+"</div>"+(q.fig||"")+(q.sub?"<p class='sub'>"+tx(q.sub)+"</p>":"")+(q.memo?"<p class='memoHint'>"+tx("メモの使い方："+q.memo)+"</p>":"");$("#fb").className="feedback hidden";$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示";$("#inputKeys").classList.toggle("hidden",!isNum);$("#keyToggle").classList.toggle("hidden",!isNum);$("#clearInputBtn").classList.toggle("hidden",!isNum);$("#ansBtn").classList.remove("hidden");$("#nextQBtn").classList.add("hidden");setMsg("");renderEntry();resetMemo();scrollTo({top:0,behavior:"smooth"})}
 function pressKey(k){const q=qs[qi];if(locked||q.kind!=="num")return;setMsg("");const f=q.fields[active],ty=T[f.type];let v=vals[active];
  if(k==="⌫")v=v.slice(0,-1);else if(k==="clr")v="";else if(k==="next"){active=(active+1)%vals.length;renderEntry();return}
- else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":"これ以上は入力できません。");v=nv}
+ else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":k==="."?"小数点は1つだけ入力できます。":"これ以上は入力できません。");v=nv}
  vals[active]=v;renderEntry()}
 function ansTeX(q,list){return q.preview?KX(q.preview(list.map((v,i)=>texOf(q,i,v)))):q.fields.map((f,i)=>tx(f.lab)+" "+KX(texOf(q,i,list[i]))+(f.unit||"")).join("，　")}
 function ansText(q,list){return q.kind==="choice"?esc(list[0]||""):ansTeX(q,list)}
@@ -128,7 +153,7 @@ function answer(){if(locked)return;const q=qs[qi];
  if(q.score==="minus"&&q.kind==="num")h+="<br><span class='why'>1欄まちがえるごとに1点減ります（0点より下にはなりません）。</span>";
  if(q.kind==="choice")h+="<br>あなたの答え："+esc(vals[0])+(res[0]?"":"<br>正しい答え："+esc(q.ans[0]));
  else if(q.preview)h+="<br>あなたの答え："+ansTeX(q,vals)+(res.every(Boolean)?"":"<br>正しい答え："+ansTeX(q,q.fields.map(x=>x.ans)))+(whys.length?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<br><span class='why'>"+tx(extra)+"</span>":"");
- else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>";
+ else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]||q.grade?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>"+(q.grade&&whys.length&&!res.every(Boolean)?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<span class='why'>"+tx(extra)+"</span>":"");
  h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;
  $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / 10点"}
 function nextQ(){qi++;if(qi>=qs.length)finish();else showQ()}
@@ -175,8 +200,8 @@ const D={cards:[
 ["三角比の値は、何によって決まりますか。下の図の2つの直角三角形で考えましょう。"+simFig(),"鋭角 A の大きさ <b>だけ</b> で決まり、直角三角形の大きさに関係なく<b>一定の値</b>になります。<br>図では $\\dfrac{\\mathrm{BC}}{\\mathrm{AB}}=\\dfrac{\\mathrm{DE}}{\\mathrm{AD}}$ です。サイン・コサイン・タンジェントをまとめて<b>三角比</b>といいます。"+simFig()],
 ["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で、斜辺・角 A の対辺・角 A の隣辺は、それぞれどの辺ですか。"+rtFig(),"斜辺は <b>AB</b>、対辺は <b>BC</b>、隣辺は <b>AC</b> です。"+rtFig({AB:"斜辺",BC:"対辺",AC:"隣辺"})],
 ["$30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ の直角三角形の辺の比はいくつですか。"+sq30(false),"いちばん短い辺：斜辺：残りの辺 $=1:2:\\sqrt{3}$ です。"+sq30(true)],
-["$45^\\circ,\\ 45^\\circ,\\ 90^\\circ$ の直角三角形の辺の比はいくつですか。"+sq45(false),"$1:1:\\sqrt{2}$ です（斜辺が $\\sqrt{2}$）。"+sq45(true)],
-["$\\sin30^\\circ,\\ \\cos45^\\circ,\\ \\tan60^\\circ$ の値はいくつですか。","$\\sin30^\\circ=\\dfrac{1}{2},\\ \\cos45^\\circ=\\dfrac{1}{\\sqrt{2}},\\ \\tan60^\\circ=\\sqrt{3}$ です。"]],
+["$45^\\circ,\\ 45^\\circ,\\ 90^\\circ$ の直角三角形の辺の比はいくつですか。"+sq45(false),"$1:1:\\sqrt{2}$ です（斜辺が $\\sqrt{2}$）。<br>$\\sin45^\\circ=\\cos45^\\circ=\\dfrac{\\sqrt{2}}{2}$（辺の比 $1:1:\\sqrt{2}$ から，$\\dfrac{1}{\\sqrt{2}}$ を有理化した形で覚える）"+sq45(true)],
+["$\\sin30^\\circ,\\ \\cos45^\\circ,\\ \\tan60^\\circ$ の値はいくつですか。","$\\sin30^\\circ=\\dfrac{1}{2},\\ \\cos45^\\circ=\\dfrac{\\sqrt{2}}{2},\\ \\tan60^\\circ=\\sqrt{3}$ です。"]],
 sets:[
 {id:"A",tri:[{H:[3,1],J:[2,1],O:[1,5],ans:["√5/3","2/3","√5/2"]},{H:[1,13],J:[2,1],O:[3,1],ans:["3/√13","2/√13","3/2"]},{H:[4,1],J:[3,1],O:[1,7],ans:["√7/4","3/4","√7/3"]}],given:["c60","t30"]},
 {id:"B",tri:[{H:[5,1],J:[2,1],O:[1,21],ans:["√21/5","2/5","√21/2"]},{H:[1,17],J:[1,1],O:[4,1],ans:["4/√17","1/√17","4"]},{H:[5,1],J:[4,1],O:[3,1],ans:["3/5","4/5","3/4"]}],given:["s30","t60"]},
@@ -204,30 +229,44 @@ const FN={s:"\\sin",c:"\\cos",t:"\\tan"},NAME={s:"sin A",c:"cos A",t:"tan A"};
 function triQ(t,i){const O=len2(t.O),J=len2(t.J),H=len2(t.H),V={s:[O,H],c:[J,H],t:[O,J]},INV={s:[H,O],c:[H,J],t:[J,O]},EX={s:["BC","AB",t.O,t.H],c:["AC","AB",t.J,t.H],t:["BC","AC",t.O,t.J]};
  const fields=["s","c","t"].map((k,j)=>{const alt=[];["s","c","t"].forEach(o=>{if(o!==k)alt.push({v:V[o],m:"それは "+NAME[o]+" の値です。"+NAME[k]+" は "+(k==="s"?"対辺÷斜辺":k==="c"?"隣辺÷斜辺":"対辺÷隣辺")+" です。"})});alt.push({v:INV[k],m:"分子と分母が逆です。"+NAME[k]+" は "+(k==="s"?"対辺÷斜辺":k==="c"?"隣辺÷斜辺":"対辺÷隣辺")+" です。"});return{lab:"$"+FN[k]+" A$",name:NAME[k],type:"sq",ans:t.ans[j],alt}});
  const ex=["s","c","t"].map((k,j)=>{const e=EX[k],raw=lenStr(e[2])+"/"+lenStr(e[3]);return "$"+FN[k]+" A=\\dfrac{\\mathrm{"+e[0]+"}}{\\mathrm{"+e[1]+"}}=\\dfrac{"+lenTeX(e[2])+"}{"+lenTeX(e[3])+"}"+(raw===t.ans[j]?"":"="+T.sq.tex(t.ans[j]))+"$"}).map(l=>"<div class='eqLine'>"+l+"</div>").join("");
- return{kind:"num",label:"第"+(i+1)+"問",name:"三角形"+(i+1),points:2,score:"minus",lead:"下の図において，$\\sin A,\\ \\cos A,\\ \\tan A$ の値を求めよ。",fig:triFig(ORI[i],t),memo:"直角の向かいの辺が斜辺です。角 A の向かいの辺（対辺）と、角 A をはさむ辺（隣辺）に印を付けてから考えましょう。",fields,
+ return{kind:"num",label:"第"+(i+1)+"問",name:"三角形"+(i+1),points:2,score:"minus",lead:"下の図において，$\\sin A,\\ \\cos A,\\ \\tan A$ の値を求めよ。",fig:triFig(ORI[i],t),memo:MEMO_OP,fields,
   explain:"$\\angle\\mathrm{C}=90^\\circ$ だから，斜辺は AB，角 A の対辺は BC，隣辺は AC です。"+ex+"<span class='note'>分母に $\\sqrt{\\ \\ }$ がある答えは、分母を有理化して答えても正解です。</span>"}}
-const CELL={s30:"1/2",s45:"1/√2",s60:"√3/2",c30:"√3/2",c45:"1/√2",c60:"1/2",t30:"1/√3",t45:"1",t60:"√3"},KANA="アイウエオカキクケ";
+const CELL={s30:"1/2",s45:"√2/2",s60:"√3/2",c30:"√3/2",c45:"√2/2",c60:"1/2",t30:"1/√3",t45:"1",t60:"√3"},KANA="アイウエオカキクケ";
 function tableQ(s){const keys=["s","c","t"].flatMap(f=>["30","45","60"].map(a=>f+a)),blank=keys.filter(k=>!s.given.includes(k));
  const fields=blank.map((k,j)=>{const alt=keys.filter(o=>CELL[o]!==CELL[k]).map(o=>({v:sq2(sqParse(CELL[o])),m:"それは $"+FN[o[0]]+o.slice(1)+"^\\circ$ の値です。"}));return{lab:"("+KANA[j]+")",name:"("+KANA[j]+")",type:"sq",ans:CELL[k],alt,key:k}});
  const table=fb=>"<table class='trigT'><tr><th>"+KX("A")+"</th>"+["30","45","60"].map(a=>"<th>"+KX(a+"^\\circ")+"</th>").join("")+"</tr>"+["s","c","t"].map(f=>"<tr><th>"+KX(FN[f]+" A")+"</th>"+["30","45","60"].map(a=>{const k=f+a,j=blank.indexOf(k);return j<0?"<td class='given'>"+KX(T.sq.tex(CELL[k]))+"</td>":"<td>"+fb(j)+"</td>"}).join("")+"</tr>").join("")+"</table>";
- return{kind:"num",label:"第4問",name:"表",points:4,score:"minus",lead:"次の表を完成せよ。空らん（ア）〜（キ）をタップして入力する。",fields,table,memo:"$30^\\circ,\\ 45^\\circ,\\ 60^\\circ$ の直角三角形（三角定規）をかいて，辺の比を書きこみましょう。",
-  explain:"$30^\\circ,60^\\circ$ の直角三角形の辺の比は $1:2:\\sqrt{3}$（斜辺 2），$45^\\circ$ の直角三角形の辺の比は $1:1:\\sqrt{2}$（斜辺 $\\sqrt{2}$）です。<div class='eqLine'>$\\sin30^\\circ=\\dfrac{1}{2},\\ \\sin45^\\circ=\\dfrac{1}{\\sqrt{2}},\\ \\sin60^\\circ=\\dfrac{\\sqrt{3}}{2}$</div><div class='eqLine'>$\\cos30^\\circ=\\dfrac{\\sqrt{3}}{2},\\ \\cos45^\\circ=\\dfrac{1}{\\sqrt{2}},\\ \\cos60^\\circ=\\dfrac{1}{2}$</div><div class='eqLine'>$\\tan30^\\circ=\\dfrac{1}{\\sqrt{3}},\\ \\tan45^\\circ=1,\\ \\tan60^\\circ=\\sqrt{3}$</div><span class='note'>$\\dfrac{1}{\\sqrt{2}}$ を $\\dfrac{\\sqrt{2}}{2}$ のように有理化して答えても正解です。</span>"}}
+ return{kind:"num",label:"第4問",name:"表",points:4,score:"minus",lead:"次の表を完成せよ。空らん（ア）〜（キ）をタップして入力する。",fields,table,memo:MEMO_OP,
+  explain:"$30^\\circ,60^\\circ$ の直角三角形の辺の比は $1:2:\\sqrt{3}$（斜辺 2），$45^\\circ$ の直角三角形の辺の比は $1:1:\\sqrt{2}$（斜辺 $\\sqrt{2}$）です。<div class='eqLine'>$\\sin30^\\circ=\\dfrac{1}{2},\\ \\sin45^\\circ=\\dfrac{\\sqrt{2}}{2},\\ \\sin60^\\circ=\\dfrac{\\sqrt{3}}{2}$</div><div class='eqLine'>$\\cos30^\\circ=\\dfrac{\\sqrt{3}}{2},\\ \\cos45^\\circ=\\dfrac{\\sqrt{2}}{2},\\ \\cos60^\\circ=\\dfrac{1}{2}$</div><div class='eqLine'>$\\tan30^\\circ=\\dfrac{1}{\\sqrt{3}},\\ \\tan45^\\circ=1,\\ \\tan60^\\circ=\\sqrt{3}$</div><span class='note'>45° の sin・cos は $\\dfrac{\\sqrt{2}}{2}$ の形で覚えます（$\\dfrac{1}{\\sqrt{2}}$ と答えても正解です）。</span>"}}
 function buildQs(s){return[...s.tri.map(triQ),tableQ(s)]}
 
+// ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
+// ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
+// ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
+// ・点が大きく飛んだときは、そこで線を区切って続ける（それ以降を捨てない）
+// ・画面の大きさが本当に変わったときだけキャンバスを作り直す（iPad のスクロールで消えない）
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
-let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+let strokes=[],live=new Map(),penColor='#172033',penWidth=3,resizeTimer=null,cssW=0,cssH=0;
+function memoOpen(){return !document.getElementById('memoArea').classList.contains('hidden')}
 function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
-function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
-function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
-function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
-function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
-function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
-function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
-function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
-function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
-function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
-memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
-document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+function sizeMemo(force){if(!memoOpen())return;const {w,h}=canvasCssSize();if(!force&&Math.abs(w-cssW)<1&&Math.abs(h-cssH)<1)return;cssW=w;cssH=h;const d=Math.min(devicePixelRatio||1,2);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-4&&p.y>=-4&&p.x<=cssW+4&&p.y<=cssH+4}
+function seg(a,b,c,w){memoCtx.strokeStyle=c;memoCtx.lineWidth=w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(a.x,a.y);memoCtx.lineTo(b.x+(a.x===b.x&&a.y===b.y?.01:0),b.y);memoCtx.stroke()}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;seg(s.p[0],s.p[0],s.c,s.w);for(let i=1;i<s.p.length;i++){if(!s.p[i].br)seg(s.p[i-1],s.p[i],s.c,s.w)}})}
+function resetMemo(){strokes=[];live.clear();setTimeout(()=>sizeMemo(true),60)}
+function startStroke(e){if(!memoOpen())return;e.preventDefault();if(!cssW)sizeMemo(true);const p=memoPos(e);if(!inside(p))return;
+ if(e.pointerType==='pen'){for(const[id,s]of[...live])if(s.type==='touch'&&s.p.length<3){strokes.splice(strokes.indexOf(s),1);live.delete(id);redrawMemo()}}
+ try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const s={c:penColor,w:penWidth,p:[p],type:e.pointerType};strokes.push(s);live.set(e.pointerId,s);seg(p,p,s.c,s.w)}
+function moveStroke(e){const s=live.get(e.pointerId);if(!s)return;e.preventDefault();let evs=[e];try{if(typeof e.getCoalescedEvents==='function'){const c=e.getCoalescedEvents();if(c&&c.length)evs=c}}catch(_){}
+ let pts=evs.map(memoPos).filter(inside);if(!pts.length){const q=memoPos(e);if(inside(q))pts=[q]}
+ for(const p of pts){const last=s.p[s.p.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>150){p.br=1;s.p.push(p);continue}seg(last,p,s.c,s.w);s.p.push(p)}}
+function endStroke(e){if(!live.has(e.pointerId))return;live.delete(e.pointerId);try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('lostpointercapture',endStroke);memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+// iPad で、メモ欄の上の指の動きでページがスクロールしないようにする
+['touchstart','touchmove'].forEach(t=>memoCanvas.addEventListener(t,e=>{if(memoOpen())e.preventDefault()},{passive:false}));
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];live.clear();redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(()=>sizeMemo(true),60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(true),300)});
+if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)}).observe(memoCanvas);
+
 </script></body></html>

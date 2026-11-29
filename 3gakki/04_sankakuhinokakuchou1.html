@@ -16,7 +16,7 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
@@ -43,6 +43,8 @@ function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return
 function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
 function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
 function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+// メモ欄の注意書き（操作の説明だけ。解き方のヒントは書かない）
+const MEMO_OP="「✏️ メモを開く」を押すと，手書きのメモ欄が開きます。指やペンで書き，色は「黒」「赤」「青」で選びます。「消しゴム」「1つ戻す」「全消去」で消せます。";
 const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
 
 // ---- 答えの欄の種類 ----
@@ -227,7 +229,7 @@ const D={cards:[
 sets:[
 {id:"A",p:[{r:5,R:"5",x:-4,y:3,X:"-4",Y:"3",ans:["3/5","-4/5","-3/4"],sq:[16,9,25]},{r:2,R:"2",x:-1,y:Math.sqrt(3),X:"-1",Y:"\\sqrt{3}",ans:["√3/2","-1/2","-√3"],sq:[1,3,4]}],t:[["s",110],["c",125],["t",148],["s",98]]},
 {id:"B",p:[{r:13,R:"13",x:-12,y:5,X:"-12",Y:"5",ans:["5/13","-12/13","-5/12"],sq:[144,25,169]},{r:2,R:"2",x:-Math.sqrt(3),y:1,X:"-\\sqrt{3}",Y:"1",ans:["1/2","-√3/2","-1/√3"],sq:[3,1,4]}],t:[["s",160],["c",115],["t",140],["s",105]]},
-{id:"C",p:[{r:5,R:"5",x:-3,y:4,X:"-3",Y:"4",ans:["4/5","-3/5","-4/3"],sq:[9,16,25]},{r:2,R:"2",x:-Math.SQRT2,y:Math.SQRT2,X:"-\\sqrt{2}",Y:"\\sqrt{2}",ans:["1/√2","-1/√2","-1"],sq:[2,2,4]}],t:[["s",130],["c",170],["t",115],["s",145]]},
+{id:"C",p:[{r:5,R:"5",x:-3,y:4,X:"-3",Y:"4",ans:["4/5","-3/5","-4/3"],sq:[9,16,25]},{r:2,R:"2",x:-Math.SQRT2,y:Math.SQRT2,X:"-\\sqrt{2}",Y:"\\sqrt{2}",ans:["√2/2","-√2/2","-1"],sq:[2,2,4]}],t:[["s",130],["c",170],["t",115],["s",145]]},
 {id:"D",p:[{r:13,R:"13",x:-5,y:12,X:"-5",Y:"12",ans:["12/13","-5/13","-12/5"],sq:[25,144,169]},{r:4,R:"4",x:-2*Math.sqrt(3),y:2,X:"-2\\sqrt{3}",Y:"2",ans:["1/2","-√3/2","-1/√3"],sq:[12,4,16]}],t:[["s",125],["c",100],["t",162],["s",93]]}]};
 const FN={s:"\\sin",c:"\\cos",t:"\\tan"},NM={s:"sin θ",c:"cos θ",t:"tan θ"};
 function pointQ(p,i){const[x2,y2,r2]=p.sq,fig=semiFig({R:p.r,P:[p.x,p.y],xt:[[-p.r,"-"+p.R],[p.x,p.X],[p.r,p.R]],yt:[[p.y,p.Y]]});
@@ -235,30 +237,44 @@ function pointQ(p,i){const[x2,y2,r2]=p.sq,fig=semiFig({R:p.r,P:[p.x,p.y],xt:[[-p
   {lab:"$\\sin\\theta$",name:"sin θ",type:"sqn",ans:p.ans[0],alt:[{v:[x2,r2],s:-1,m:"それは $\\cos\\theta=\\dfrac{x}{r}$ の値です。$\\sin\\theta=\\dfrac{y}{r}$ です。"},{v:[x2,r2],s:1,m:"$\\sin\\theta=\\dfrac{y}{r}$ です（$x$ 座標ではなく $y$ 座標を使います）。"}],signWhy:"$0^\\circ\\leqq\\theta\\leqq180^\\circ$ では，$\\sin\\theta\\geqq0$ です（$y$ 座標は正）。",why:"$\\sin\\theta=\\dfrac{y}{r}$ です。"},
   {lab:"$\\cos\\theta$",name:"cos θ",type:"sqn",ans:p.ans[1],alt:[{v:[y2,r2],s:1,m:"それは $\\sin\\theta=\\dfrac{y}{r}$ の値です。$\\cos\\theta=\\dfrac{x}{r}$ です。"}],signWhy:"点 P の $x$ 座標が負なので，$\\cos\\theta$ は負になります。",why:"$\\cos\\theta=\\dfrac{x}{r}$ です。"},
   {lab:"$\\tan\\theta$",name:"tan θ",type:"sqn",ans:p.ans[2],alt:[{v:[x2,y2],s:-1,m:"分子と分母が逆です。$\\tan\\theta=\\dfrac{y}{x}$ です。"}],signWhy:"$x<0,\\ y>0$ なので，$\\tan\\theta=\\dfrac{y}{x}$ は負になります。",why:"$\\tan\\theta=\\dfrac{y}{x}$ です。"}];
- const frac=(a,b)=>"\\dfrac{"+a+"}{"+b+"}";
- return{kind:"num",label:"第1問 ("+(i+1)+")",name:"点P",points:3,score:"minus",lead:"次の図において，$\\sin\\theta,\\ \\cos\\theta,\\ \\tan\\theta$ の値を求めよ。",fig,memo:"点 P の座標 $(x,\\ y)$ と半径 $r$ を読みとりましょう。$x$ 座標は負です。",fields,
-  explain:"点 P の座標は $("+p.X+",\\ "+p.Y+")$，半径は "+p.R+" です。<div class='eqLine'>$\\sin\\theta="+frac(p.Y,p.R)+"="+T.sqn.tex(p.ans[0])+"$</div><div class='eqLine'>$\\cos\\theta="+frac(p.X,p.R)+"="+T.sqn.tex(p.ans[1])+"$</div><div class='eqLine'>$\\tan\\theta="+frac(p.Y,p.X)+"="+T.sqn.tex(p.ans[2])+"$</div><span class='note'>$\\dfrac{1}{\\sqrt{2}}$ などは，有理化して答えても正解です。</span>"}}
+ const frac=(a,b)=>"\\dfrac{"+a+"}{"+b+"}",eqs=(a,b)=>a.replace("{-","-{")===b||a===b?b:a+"="+b;
+ return{kind:"num",label:"第1問 ("+(i+1)+")",name:"点P",points:3,score:"minus",lead:"次の図において，$\\sin\\theta,\\ \\cos\\theta,\\ \\tan\\theta$ の値を求めよ。",fig,memo:MEMO_OP,fields,
+  explain:"点 P の座標は $("+p.X+",\\ "+p.Y+")$，半径は "+p.R+" です。<div class='eqLine'>$\\sin\\theta="+eqs(frac(p.Y,p.R),T.sqn.tex(p.ans[0]))+"$</div><div class='eqLine'>$\\cos\\theta="+eqs(frac(p.X,p.R),T.sqn.tex(p.ans[1]))+"$</div><div class='eqLine'>$\\tan\\theta="+eqs(frac(p.Y,p.X),T.sqn.tex(p.ans[2]))+"$</div><span class='note'>分母に $\\sqrt{\\ \\ }$ がある形（例 $\\dfrac{1}{\\sqrt{2}}$）で答えても，有理化して答えても正解です。</span>"}}
 function tableQ(s){const ac=s.t.map(x=>180-x[1]),ans=x=>{const v=tv(x[0],180-x[1]);return x[0]==="s"?v:"-"+v};
  const fields=s.t.map((x,i)=>{const a=180-x[1],v=+tv(x[0],a),o=x[0]==="s"?"c":"s";return{lab:"("+(i+1)+")　$"+FN[x[0]]+x[1]+"^\\circ$",name:"("+(i+1)+")",type:"dec",ans:ans(x),pts:1,
   why:y=>{if(x[0]!=="s"&&Math.abs(y-v)<1e-9)return "鈍角では "+(x[0]==="c"?"cos":"tan")+" は負です。$"+FN[x[0]]+"(180^\\circ-\\theta)=-"+FN[x[0]]+"\\theta$ です。";if(x[0]==="s"&&Math.abs(y+v)<1e-9)return "$\\sin(180^\\circ-\\theta)=\\sin\\theta$ です。鈍角でも sin は正です。";if(Math.abs(Math.abs(y)-+tv(o,a))<1e-9)return "表の列を確かめましょう（"+(x[0]==="c"?"cos":x[0]==="t"?"tan":"sin")+" の列を読みます）。";return "$"+x[1]+"^\\circ=180^\\circ-"+a+"^\\circ$ と直して，表の "+a+"° の行を読みましょう。"}}});
- return{kind:"num",label:"第2問",name:"三角比の表",points:4,score:"each",lead:"三角比の表を使って，次の三角比の値を求めよ。",fig:tableEx([...ac].sort((a,b)=>a-b)),memo:"$180^\\circ-\\theta$ の形に直してから，表の値を読みましょう。",fields,cols:2,
+ return{kind:"num",label:"第2問",name:"三角比の表",points:4,score:"each",lead:"三角比の表を使って，次の三角比の値を求めよ。",fig:tableEx([...ac].sort((a,b)=>a-b)),memo:MEMO_OP,fields,cols:2,
   explain:s.t.map((x,i)=>{const a=180-x[1];return "<div class='eqLine'>("+(i+1)+")　$"+FN[x[0]]+x[1]+"^\\circ="+FN[x[0]]+"(180^\\circ-"+a+"^\\circ)="+(x[0]==="s"?"":"-")+FN[x[0]]+a+"^\\circ="+ans(x)+"$</div>"}).join("")}}
 function buildQs(s){return[pointQ(s.p[0],0),pointQ(s.p[1],1),tableQ(s)]}
 
+// ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
+// ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
+// ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
+// ・点が大きく飛んだときは、そこで線を区切って続ける（それ以降を捨てない）
+// ・画面の大きさが本当に変わったときだけキャンバスを作り直す（iPad のスクロールで消えない）
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
-let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+let strokes=[],live=new Map(),penColor='#172033',penWidth=3,resizeTimer=null,cssW=0,cssH=0;
+function memoOpen(){return !document.getElementById('memoArea').classList.contains('hidden')}
 function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
-function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
-function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
-function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
-function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
-function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
-function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
-function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
-function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
-function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
-memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
-document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+function sizeMemo(force){if(!memoOpen())return;const {w,h}=canvasCssSize();if(!force&&Math.abs(w-cssW)<1&&Math.abs(h-cssH)<1)return;cssW=w;cssH=h;const d=Math.min(devicePixelRatio||1,2);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-4&&p.y>=-4&&p.x<=cssW+4&&p.y<=cssH+4}
+function seg(a,b,c,w){memoCtx.strokeStyle=c;memoCtx.lineWidth=w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(a.x,a.y);memoCtx.lineTo(b.x+(a.x===b.x&&a.y===b.y?.01:0),b.y);memoCtx.stroke()}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;seg(s.p[0],s.p[0],s.c,s.w);for(let i=1;i<s.p.length;i++){if(!s.p[i].br)seg(s.p[i-1],s.p[i],s.c,s.w)}})}
+function resetMemo(){strokes=[];live.clear();setTimeout(()=>sizeMemo(true),60)}
+function startStroke(e){if(!memoOpen())return;e.preventDefault();if(!cssW)sizeMemo(true);const p=memoPos(e);if(!inside(p))return;
+ if(e.pointerType==='pen'){for(const[id,s]of[...live])if(s.type==='touch'&&s.p.length<3){strokes.splice(strokes.indexOf(s),1);live.delete(id);redrawMemo()}}
+ try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const s={c:penColor,w:penWidth,p:[p],type:e.pointerType};strokes.push(s);live.set(e.pointerId,s);seg(p,p,s.c,s.w)}
+function moveStroke(e){const s=live.get(e.pointerId);if(!s)return;e.preventDefault();let evs=[e];try{if(typeof e.getCoalescedEvents==='function'){const c=e.getCoalescedEvents();if(c&&c.length)evs=c}}catch(_){}
+ let pts=evs.map(memoPos).filter(inside);if(!pts.length){const q=memoPos(e);if(inside(q))pts=[q]}
+ for(const p of pts){const last=s.p[s.p.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>150){p.br=1;s.p.push(p);continue}seg(last,p,s.c,s.w);s.p.push(p)}}
+function endStroke(e){if(!live.has(e.pointerId))return;live.delete(e.pointerId);try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('lostpointercapture',endStroke);memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+// iPad で、メモ欄の上の指の動きでページがスクロールしないようにする
+['touchstart','touchmove'].forEach(t=>memoCanvas.addEventListener(t,e=>{if(memoOpen())e.preventDefault()},{passive:false}));
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];live.clear();redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(()=>sizeMemo(true),60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(true),300)});
+if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)}).observe(memoCanvas);
+
 </script></body></html>

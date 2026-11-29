@@ -16,7 +16,7 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
@@ -43,6 +43,8 @@ function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return
 function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
 function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
 function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+// メモ欄の注意書き（操作の説明だけ。解き方のヒントは書かない）
+const MEMO_OP="「✏️ メモを開く」を押すと，手書きのメモ欄が開きます。指やペンで書き，色は「黒」「赤」「青」で選びます。「消しゴム」「1つ戻す」「全消去」で消せます。";
 const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
 
 // ---- 答えの欄の種類 ----
@@ -253,29 +255,43 @@ function calc(s){const S=T4("s",s.th),C=T4("c",s.th),Tt=T4("t",s.th),Ta=T4("t",s
 const near=(x,list)=>list.some(v=>Math.abs(x-v)<1e-9);
 function buildQs(s){const c=calc(s),th=s.th,al=s.al;
  const given=(a)=>"ただし，$\\sin"+a+"^\\circ="+tv("s",a)+",\\ \\cos"+a+"^\\circ="+tv("c",a)+",\\ \\tan"+a+"^\\circ="+tv("t",a)+"$ を用いてよい。";
- const q1={kind:"num",label:"第1問",name:"坂道",points:6,score:"each",lead:"傾斜角が "+th+"° の坂道を "+s.L+" m 進むとき，標高は何 m 高くなるか。また，水平方向には何 m 進むか。小数第1位を四捨五入して求めよ。<br>"+given(th),fig:slopeFig(th,s.L),memo:"坂道を斜辺とする直角三角形で，高さは対辺，水平方向は隣辺です。",
+ const q1={kind:"num",label:"第1問",name:"坂道",points:6,score:"each",lead:"傾斜角が "+th+"° の坂道を "+s.L+" m 進むとき，標高は何 m 高くなるか。また，水平方向には何 m 進むか。小数第1位を四捨五入して求めよ。<br>"+given(th),fig:slopeFig(th,s.L),memo:MEMO_OP,
   fields:[{lab:"標高",name:"標高",type:"dec",unit:" m",ans:String(c.hi),pts:3,why:x=>near(x,[c.hiRaw])?"小数第1位を四捨五入しましょう。":(c.hiTr!==c.hi&&x===c.hiTr)?"切り捨てではなく，四捨五入です。":near(x,[c.ho,c.hoRaw])?"それは水平方向に進んだ距離です。標高（高さ）は $"+s.L+"\\sin"+th+"^\\circ$ です。":near(x,[c.hiTan,Math.round(c.hiTan)])?"斜辺がわかっているので，tan ではなく sin を使います。":"標高は，斜辺 × $\\sin"+th+"^\\circ$ で求めます。"},
    {lab:"水平方向",name:"水平方向",type:"dec",unit:" m",ans:String(c.ho),pts:3,why:x=>near(x,[c.hoRaw])?"小数第1位を四捨五入しましょう。":(c.hoTr!==c.ho&&x===c.hoTr)?"切り捨てではなく，四捨五入です。":near(x,[c.hi,c.hiRaw])?"それは標高です。水平方向は $"+s.L+"\\cos"+th+"^\\circ$ です。":"水平方向は，斜辺 × $\\cos"+th+"^\\circ$ で求めます。"}],cols:2,
   explain:slopeFig(th,s.L,1)+"右の図において<div class='eqLine'>$\\mathrm{BC}=\\mathrm{AB}\\sin"+th+"^\\circ="+s.L+"\\times"+tv("s",th)+"="+ds(c.hiRaw)+"\\fallingdotseq"+c.hi+"$</div><div class='eqLine'>$\\mathrm{AC}=\\mathrm{AB}\\cos"+th+"^\\circ="+s.L+"\\times"+tv("c",th)+"="+ds(c.hoRaw)+"\\fallingdotseq"+c.ho+"$</div>したがって，標高は "+c.hi+" m 高くなり，水平方向には "+c.ho+" m 進む。"};
- const q2={kind:"num",label:"第2問",name:"木の高さ",points:4,score:"each",lead:"木の根もと P から水平に "+s.d+" m 離れた地点 Q に立って木の先端を見上げると，見上げる角度が "+al+"° であった。目の高さを "+s.h+" m とすると，木の高さは何 m か。小数第2位を四捨五入して求めよ。<br>"+given(al),fig:treeFig(al,s.d,s.h),memo:"目の高さの水平線と木の交わる点を C として，直角三角形をつくりましょう。",
+ const q2={kind:"num",label:"第2問",name:"木の高さ",points:4,score:"each",lead:"木の根もと P から水平に "+s.d+" m 離れた地点 Q に立って木の先端を見上げると，見上げる角度が "+al+"° であった。目の高さを "+s.h+" m とすると，木の高さは何 m か。小数第2位を四捨五入して求めよ。<br>"+given(al),fig:treeFig(al,s.d,s.h),memo:MEMO_OP,
   fields:[{lab:"木の高さ",name:"木の高さ",type:"dec",unit:" m",ans:String(c.bp),pts:4,why:x=>near(x,[c.bpNoH,c.bc])?"目の高さ "+s.h+" m を足しましょう。":near(x,[c.bpRaw])?"小数第2位を四捨五入しましょう。":near(x,[c.bpSin,c.bpCos])?"水平の距離がわかっているので，$\\tan"+al+"^\\circ$ を使います。":"$\\mathrm{BC}="+s.d+"\\tan"+al+"^\\circ$ に，目の高さを足します。"}],cols:1,
   explain:treeFig(al,s.d,s.h,1)+"右の図において<div class='eqLine'>$\\mathrm{BC}=\\mathrm{AC}\\tan"+al+"^\\circ="+s.d+"\\times"+tv("t",al)+"="+ds(c.bc)+"$</div>木の高さ BP は<div class='eqLine'>$\\mathrm{BP}=\\mathrm{BC}+\\mathrm{CP}="+ds(c.bc)+"+"+s.h+"="+ds(c.bpRaw)+"\\fallingdotseq"+c.bp+"$</div>答　"+c.bp+" m"};
  return[q1,q2]}
 
+// ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
+// ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
+// ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
+// ・点が大きく飛んだときは、そこで線を区切って続ける（それ以降を捨てない）
+// ・画面の大きさが本当に変わったときだけキャンバスを作り直す（iPad のスクロールで消えない）
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
-let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+let strokes=[],live=new Map(),penColor='#172033',penWidth=3,resizeTimer=null,cssW=0,cssH=0;
+function memoOpen(){return !document.getElementById('memoArea').classList.contains('hidden')}
 function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
-function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
-function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
-function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
-function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
-function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
-function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
-function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
-function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
-function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
-memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
-document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+function sizeMemo(force){if(!memoOpen())return;const {w,h}=canvasCssSize();if(!force&&Math.abs(w-cssW)<1&&Math.abs(h-cssH)<1)return;cssW=w;cssH=h;const d=Math.min(devicePixelRatio||1,2);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-4&&p.y>=-4&&p.x<=cssW+4&&p.y<=cssH+4}
+function seg(a,b,c,w){memoCtx.strokeStyle=c;memoCtx.lineWidth=w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(a.x,a.y);memoCtx.lineTo(b.x+(a.x===b.x&&a.y===b.y?.01:0),b.y);memoCtx.stroke()}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;seg(s.p[0],s.p[0],s.c,s.w);for(let i=1;i<s.p.length;i++){if(!s.p[i].br)seg(s.p[i-1],s.p[i],s.c,s.w)}})}
+function resetMemo(){strokes=[];live.clear();setTimeout(()=>sizeMemo(true),60)}
+function startStroke(e){if(!memoOpen())return;e.preventDefault();if(!cssW)sizeMemo(true);const p=memoPos(e);if(!inside(p))return;
+ if(e.pointerType==='pen'){for(const[id,s]of[...live])if(s.type==='touch'&&s.p.length<3){strokes.splice(strokes.indexOf(s),1);live.delete(id);redrawMemo()}}
+ try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const s={c:penColor,w:penWidth,p:[p],type:e.pointerType};strokes.push(s);live.set(e.pointerId,s);seg(p,p,s.c,s.w)}
+function moveStroke(e){const s=live.get(e.pointerId);if(!s)return;e.preventDefault();let evs=[e];try{if(typeof e.getCoalescedEvents==='function'){const c=e.getCoalescedEvents();if(c&&c.length)evs=c}}catch(_){}
+ let pts=evs.map(memoPos).filter(inside);if(!pts.length){const q=memoPos(e);if(inside(q))pts=[q]}
+ for(const p of pts){const last=s.p[s.p.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>150){p.br=1;s.p.push(p);continue}seg(last,p,s.c,s.w);s.p.push(p)}}
+function endStroke(e){if(!live.has(e.pointerId))return;live.delete(e.pointerId);try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('lostpointercapture',endStroke);memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+// iPad で、メモ欄の上の指の動きでページがスクロールしないようにする
+['touchstart','touchmove'].forEach(t=>memoCanvas.addEventListener(t,e=>{if(memoOpen())e.preventDefault()},{passive:false}));
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];live.clear();redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(()=>sizeMemo(true),60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(true),300)});
+if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)}).observe(memoCanvas);
+
 </script></body></html>

@@ -16,7 +16,7 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
@@ -43,6 +43,8 @@ function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return
 function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
 function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
 function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+// メモ欄の注意書き（操作の説明だけ。解き方のヒントは書かない）
+const MEMO_OP="「✏️ メモを開く」を押すと，手書きのメモ欄が開きます。指やペンで書き，色は「黒」「赤」「青」で選びます。「消しゴム」「1つ戻す」「全消去」で消せます。";
 const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
 
 // ---- 答えの欄の種類 ----
@@ -219,7 +221,7 @@ const D={cards:[
 ["$\\sin A$ と $\\cos A$ の間に成り立つ式を答えなさい。","$\\sin^2A+\\cos^2A=1$<br>（三平方の定理 $a^2+b^2=c^2$ の両辺を $c^2$ で割った式です）"],
 ["$\\tan A$ と $\\cos A$ の間に成り立つ式を答えなさい。","$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$<br>（$\\sin^2A+\\cos^2A=1$ の両辺を $\\cos^2A$ で割った式です）"],
 ["$A$ が鋭角のとき，$\\sin A,\\ \\cos A,\\ \\tan A$ の符号はどうなりますか。","どれも<b>正</b>です。だから，$\\sin^2A=\\dfrac{7}{16}$ のとき $\\sin A=\\dfrac{\\sqrt{7}}{4}$（正のほう）です。"],
-["$\\cos A=\\dfrac{3}{4}$ のとき，直角三角形の図をかいて $\\sin A$ を求めなさい。","斜辺 4，隣辺 3 の直角三角形をかくと，対辺は $\\sqrt{4^2-3^2}=\\sqrt{7}$<br>よって $\\sin A=\\dfrac{\\sqrt{7}}{4}$"+triFig(ORI[0],{H:[4,1],J:[3,1],O:[1,7]})],
+["$A$ は鋭角で $\\cos A=\\dfrac{3}{4}$ のとき，$\\sin A$ と $\\tan A$ を求めなさい。","$\\sin^2A=1-\\cos^2A=1-\\left(\\dfrac{3}{4}\\right)^2=\\dfrac{7}{16}$<br>$A$ は鋭角なので $\\sin A>0$。よって $\\sin A=\\dfrac{\\sqrt{7}}{4}$<br>$\\tan A=\\dfrac{\\sin A}{\\cos A}=\\dfrac{\\sqrt{7}}{4}\\div\\dfrac{3}{4}=\\dfrac{\\sqrt{7}}{3}$<div class='bekkai'><b>別解</b>　斜辺 4，隣辺 3 の直角三角形をかくと，三平方の定理より対辺は $\\sqrt{4^2-3^2}=\\sqrt{7}$"+triFig(ORI[0],{H:[4,1],J:[3,1],O:[1,7]})+"</div>"],
 ["$\\sin(90^\\circ-A),\\ \\cos(90^\\circ-A),\\ \\tan(90^\\circ-A)$ を，$A$ の三角比で表しなさい。"+compFig(),"$\\sin(90^\\circ-A)=\\cos A$<br>$\\cos(90^\\circ-A)=\\sin A$<br>$\\tan(90^\\circ-A)=\\dfrac{1}{\\tan A}$<br>（図の角 B が $90^\\circ-A$ です）"+compFig()],
 ["$\\sin54^\\circ$ を，$45^\\circ$ 以下の角の三角比で表しなさい。","$\\sin54^\\circ=\\sin(90^\\circ-36^\\circ)=\\cos36^\\circ$"]],
 sets:[
@@ -232,37 +234,51 @@ const frT=(p,q)=>q===1?String(p):"\\dfrac{"+p+"}{"+q+"}";
 function buildQs(s){const[cp,cq]=s.c,[tp,tq]=s.t;
  // 第1問：cos A → sin A, tan A
  const s2=[cq*cq-cp*cp,cq*cq];
- const q1={kind:"num",label:"第1問",name:"sin と tan",points:4,score:"each",lead:"$A$ は鋭角とする。$\\cos A="+frT(cp,cq)+"$ のとき，$\\sin A$ と $\\tan A$ の値を求めよ。",memo:"$\\sin^2A+\\cos^2A=1$ を使うか，斜辺 "+cq+"，隣辺 "+cp+" の直角三角形をかいて考えましょう。",
-  fields:[{lab:"$\\sin A$",name:"sin A",type:"sq",ans:s.ans.s,pts:2,alt:[{v:[s2[0]*s2[0],s2[1]*s2[1]],m:"それは $\\sin^2A$ の値です。$\\sqrt{\\ \\ }$ をとりましょう（$A$ は鋭角なので正のほう）。"},{v:[cp*cp,cq*cq],m:"それは $\\cos A$ の値です。"}],why:"$\\sin^2A=1-\\cos^2A$ から求めます。"},
-   {lab:"$\\tan A$",name:"tan A",type:"sq",ans:s.ans.t,pts:2,alt:[{v:[cp*cp,s2[0]],m:"分子と分母が逆です。$\\tan A=\\dfrac{\\sin A}{\\cos A}$ です。"}],why:"$\\tan A=\\dfrac{\\sin A}{\\cos A}$ で求めます。"}],cols:2,
-  explain:"$\\sin^2A+\\cos^2A=1$ から<div class='eqLine'>$\\sin^2A=1-\\cos^2A=1-\\left("+frT(cp,cq)+"\\right)^2="+frT(s2[0],s2[1])+"$</div>$\\sin A>0$ であるから　$\\sin A="+T.sq.tex(s.ans.s)+"$<div class='eqLine'>また　$\\tan A=\\dfrac{\\sin A}{\\cos A}="+T.sq.tex(s.ans.t)+"$</div>図で考えると，斜辺 "+cq+"，隣辺 "+cp+" の直角三角形です。"+triFig(ORI[0],s.tri1)};
+ const q1={kind:"num",label:"第1問",name:"sin と tan",points:4,score:"each",lead:"$A$ は鋭角とする。$\\cos A="+frT(cp,cq)+"$ のとき，$\\sin A$ と $\\tan A$ の値を求めよ。",memo:MEMO_OP,
+  fields:[{lab:"$\\sin A$",name:"sin A",type:"sq",ans:s.ans.s,pts:2,alt:[{v:[s2[0]*s2[0],s2[1]*s2[1]],m:"それは $\\sin^2A$ の値です。$\\sqrt{\\ \\ }$ をとりましょう（$A$ は鋭角なので正のほう）。"},{v:[cp*cp,cq*cq],m:"それは $\\cos A$ の値です。"}],why:"$\\sin^2A+\\cos^2A=1$ を使いましょう。"},
+   {lab:"$\\tan A$",name:"tan A",type:"sq",ans:s.ans.t,pts:2,alt:[{v:[cp*cp,s2[0]],m:"分子と分母が逆です。$\\tan A=\\dfrac{\\sin A}{\\cos A}$ です。"}],why:"$\\tan A=\\dfrac{\\sin A}{\\cos A}$ を使いましょう。"}],cols:2,
+  explain:"$\\sin^2A+\\cos^2A=1$ から<div class='eqLine'>$\\sin^2A=1-\\cos^2A=1-\\left("+frT(cp,cq)+"\\right)^2="+frT(s2[0],s2[1])+"$</div>$A$ は鋭角であるから　$\\sin A>0$<div class='eqLine'>よって　$\\sin A=\\sqrt{"+frT(s2[0],s2[1])+"}="+T.sq.tex(s.ans.s)+"$</div><div class='eqLine'>また　$\\tan A=\\dfrac{\\sin A}{\\cos A}="+T.sq.tex(s.ans.s)+"\\div"+frT(cp,cq)+"="+T.sq.tex(s.ans.t)+"$</div><div class='bekkai'><b>別解</b>　斜辺 "+cq+"，隣辺 "+cp+" の直角三角形をかくと，三平方の定理より対辺は $\\sqrt{"+cq+"^2-"+cp+"^2}="+lenTeX(s.tri1.O)+"$<br>よって　$\\sin A=\\dfrac{"+lenTeX(s.tri1.O)+"}{"+cq+"},\\ \\tan A=\\dfrac{"+lenTeX(s.tri1.O)+"}{"+cp+"}$"+triFig(ORI[0],s.tri1)+"</div>"};
  // 第2問：tan A → cos A
  const c2=[tq*tq,tq*tq+tp*tp];
- const q2={kind:"num",label:"第2問",name:"cos",points:3,score:"each",lead:"$A$ は鋭角とする。$\\tan A="+frT(tp,tq)+"$ のとき，$\\cos A$ の値を求めよ。",memo:"$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$ を使うか，直角三角形をかいて考えましょう。",
-  fields:[{lab:"$\\cos A$",name:"cos A",type:"sq",ans:s.ans.c,pts:3,alt:[{v:[c2[0]*c2[0],c2[1]*c2[1]],m:"それは $\\cos^2A$ の値です。$\\sqrt{\\ \\ }$ をとりましょう。"},{v:[c2[1]*c2[1],c2[0]*c2[0]],m:"それは $\\dfrac{1}{\\cos^2A}$ の値です。逆数をとって，$\\sqrt{\\ \\ }$ をとりましょう。"},{v:[tp*tp,c2[1]],m:"それは $\\sin A$ の値です。"}],why:"$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$ を使います。"}],cols:1,
-  explain:"$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$ から<div class='eqLine'>$\\dfrac{1}{\\cos^2A}=1+\\tan^2A=1+\\left("+frT(tp,tq)+"\\right)^2="+frT(c2[1],c2[0])+"$</div>よって　$\\cos^2A="+frT(c2[0],c2[1])+"$<div class='eqLine'>$\\cos A>0$ であるから　$\\cos A="+T.sq.tex(s.ans.c)+"$</div>図で考えると，隣辺 "+tq+"，対辺 "+tp+" の直角三角形です。"+triFig(ORI[0],s.tri2)};
+ const q2={kind:"num",label:"第2問",name:"cos",points:3,score:"each",lead:"$A$ は鋭角とする。$\\tan A="+frT(tp,tq)+"$ のとき，$\\cos A$ の値を求めよ。",memo:MEMO_OP,
+  fields:[{lab:"$\\cos A$",name:"cos A",type:"sq",ans:s.ans.c,pts:3,alt:[{v:[c2[0]*c2[0],c2[1]*c2[1]],m:"それは $\\cos^2A$ の値です。$\\sqrt{\\ \\ }$ をとりましょう。"},{v:[c2[1]*c2[1],c2[0]*c2[0]],m:"それは $\\dfrac{1}{\\cos^2A}$ の値です。逆数をとって，$\\sqrt{\\ \\ }$ をとりましょう。"},{v:[tp*tp,c2[1]],m:"それは $\\sin A$ の値です。"}],why:"$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$ を使いましょう。"}],cols:1,
+  explain:"$1+\\tan^2A=\\dfrac{1}{\\cos^2A}$ から<div class='eqLine'>$\\dfrac{1}{\\cos^2A}=1+\\tan^2A=1+\\left("+frT(tp,tq)+"\\right)^2="+frT(c2[1],c2[0])+"$</div>よって　$\\cos^2A="+frT(c2[0],c2[1])+"$<br>$A$ は鋭角であるから　$\\cos A>0$<div class='eqLine'>よって　$\\cos A=\\sqrt{"+frT(c2[0],c2[1])+"}="+T.sq.tex(s.ans.c)+"$</div><div class='bekkai'><b>別解</b>　隣辺 "+tq+"，対辺 "+tp+" の直角三角形をかくと，三平方の定理より斜辺は $\\sqrt{"+tq+"^2+"+tp+"^2}="+lenTeX(s.tri2.H)+"$<br>よって　$\\cos A=\\dfrac{"+tq+"}{"+lenTeX(s.tri2.H)+"}$"+triFig(ORI[0],s.tri2)+"</div>"};
  // 第3問：45°以下の角の三角比で表す
  const ansOf=([f,a])=>f==="s"?"c"+(90-a):f==="c"?"s"+(90-a):"r"+(90-a);
  const faTeX=v=>T.fa.tex(v);
- const q3={kind:"num",label:"第3問",name:"90°−A",points:3,score:"each",lead:"次の三角比を，$45^\\circ$ 以下の角の三角比で表せ。",sub:"「sin・cos・tan・1/tan」のボタンで種類を選び，数字で角度を入れる。",memo:"$90^\\circ-A$ の形に直しましょう。",
+ const q3={kind:"num",label:"第3問",name:"90°−A",points:3,score:"each",lead:"次の三角比を，$45^\\circ$ 以下の角の三角比で表せ。",sub:"「sin・cos・tan・1/tan」のボタンで種類を選び，数字で角度を入れる。",memo:MEMO_OP,
   fields:s.f.map((x,i)=>({lab:"("+(i+1)+")　$"+FN[x[0]]+x[1]+"^\\circ=$",name:"("+(i+1)+")",type:"fa",ans:ansOf(x),pts:1,why:v=>{const f=v[0],a=+v.slice(1),r=ansOf(x);if(a>45)return "$45^\\circ$ 以下の角で表しましょう（$"+x[1]+"^\\circ=90^\\circ-"+(90-x[1])+"^\\circ$）。";if(a!==90-x[1])return "角度を確かめましょう。$"+x[1]+"^\\circ=90^\\circ-"+(90-x[1])+"^\\circ$ です。";if(x[0]==="t")return "$\\tan(90^\\circ-A)=\\dfrac{1}{\\tan A}$ です。";return "$"+FN[x[0]]+"(90^\\circ-A)="+(x[0]==="s"?"\\cos A":"\\sin A")+"$ です。"}})),cols:3,
   explain:s.f.map((x,i)=>"<div class='eqLine'>("+(i+1)+")　$"+FN[x[0]]+x[1]+"^\\circ="+FN[x[0]]+"(90^\\circ-"+(90-x[1])+"^\\circ)="+faTeX(ansOf(x))+"$</div>").join("")};
  return[q1,q2,q3]}
 
+// ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
+// ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
+// ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
+// ・点が大きく飛んだときは、そこで線を区切って続ける（それ以降を捨てない）
+// ・画面の大きさが本当に変わったときだけキャンバスを作り直す（iPad のスクロールで消えない）
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
-let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+let strokes=[],live=new Map(),penColor='#172033',penWidth=3,resizeTimer=null,cssW=0,cssH=0;
+function memoOpen(){return !document.getElementById('memoArea').classList.contains('hidden')}
 function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
-function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
-function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
-function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
-function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
-function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
-function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
-function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
-function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
-function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
-memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
-document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+function sizeMemo(force){if(!memoOpen())return;const {w,h}=canvasCssSize();if(!force&&Math.abs(w-cssW)<1&&Math.abs(h-cssH)<1)return;cssW=w;cssH=h;const d=Math.min(devicePixelRatio||1,2);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-4&&p.y>=-4&&p.x<=cssW+4&&p.y<=cssH+4}
+function seg(a,b,c,w){memoCtx.strokeStyle=c;memoCtx.lineWidth=w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(a.x,a.y);memoCtx.lineTo(b.x+(a.x===b.x&&a.y===b.y?.01:0),b.y);memoCtx.stroke()}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;seg(s.p[0],s.p[0],s.c,s.w);for(let i=1;i<s.p.length;i++){if(!s.p[i].br)seg(s.p[i-1],s.p[i],s.c,s.w)}})}
+function resetMemo(){strokes=[];live.clear();setTimeout(()=>sizeMemo(true),60)}
+function startStroke(e){if(!memoOpen())return;e.preventDefault();if(!cssW)sizeMemo(true);const p=memoPos(e);if(!inside(p))return;
+ if(e.pointerType==='pen'){for(const[id,s]of[...live])if(s.type==='touch'&&s.p.length<3){strokes.splice(strokes.indexOf(s),1);live.delete(id);redrawMemo()}}
+ try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const s={c:penColor,w:penWidth,p:[p],type:e.pointerType};strokes.push(s);live.set(e.pointerId,s);seg(p,p,s.c,s.w)}
+function moveStroke(e){const s=live.get(e.pointerId);if(!s)return;e.preventDefault();let evs=[e];try{if(typeof e.getCoalescedEvents==='function'){const c=e.getCoalescedEvents();if(c&&c.length)evs=c}}catch(_){}
+ let pts=evs.map(memoPos).filter(inside);if(!pts.length){const q=memoPos(e);if(inside(q))pts=[q]}
+ for(const p of pts){const last=s.p[s.p.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>150){p.br=1;s.p.push(p);continue}seg(last,p,s.c,s.w);s.p.push(p)}}
+function endStroke(e){if(!live.has(e.pointerId))return;live.delete(e.pointerId);try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('lostpointercapture',endStroke);memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+// iPad で、メモ欄の上の指の動きでページがスクロールしないようにする
+['touchstart','touchmove'].forEach(t=>memoCanvas.addEventListener(t,e=>{if(memoOpen())e.preventDefault()},{passive:false}));
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];live.clear();redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(()=>sizeMemo(true),60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(true),300)});
+if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)}).observe(memoCanvas);
+
 </script></body></html>
