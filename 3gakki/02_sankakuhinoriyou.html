@@ -16,7 +16,9 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}
+table.zg{border-collapse:collapse;width:100%;max-width:600px;margin:6px auto;table-layout:fixed}table.zg th,table.zg td{border:1px solid #64748b;padding:3px 2px;text-align:center;vertical-align:middle}table.zg th{background:#ecfccb;width:15%;border-right:3px double #64748b;font-weight:400}table.zg td.fix{color:#475569;font-size:.9rem}table.zg .field{width:100%;min-height:58px;padding:2px}table.zg .field .fl{display:none}table.zg.st{max-width:520px}table.zg.st td{padding:6px 2px;font-size:1rem;line-height:1.3}
+.gfig{max-width:340px;margin:8px auto}.gfig svg{display:block;width:100%;height:auto;background:#fff;border:1px solid #d4dce8;border-radius:8px}.gcap{margin:4px 0 0;text-align:center;font-weight:800;font-size:1rem;line-height:1.5}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
@@ -75,6 +77,10 @@ fa:{keys:['sin','cos','tan','1/tan','⌫','clr','7','8','9','4','5','6','1','2',
  press(v,k){const FK={'sin':'s','cos':'c','tan':'t','1/tan':'r'};if(FK[k])return FK[k]+v.replace(/^[sctr]/,'');if(/^\d$/.test(k)){const d=v.replace(/^[sctr]/,'');if(d.length>=2)return v;if(d===''&&k==='0')return v;return v+k}return v},
  tex(v){if(v==='')return '';const f=/^[sctr]/.test(v)?v[0]:'',d=v.replace(/^[sctr]/,''),a=(d===''?SQ:d)+'^\\circ';return f==='s'?'\\sin '+a:f==='c'?'\\cos '+a:f==='t'?'\\tan '+a:f==='r'?'\\dfrac{1}{\\tan '+a+'}':SQ+'\\ '+a},
  ok(v){return /^[sctr]\d{1,2}$/.test(v)&&+v.slice(1)>0&&+v.slice(1)<90}},
+xs:{keys:['7','8','9','4','5','6','1','2','3','−','0',',','⌫','clr','next'],press(v,k){const last=v.split(',').pop();if(v.length>=20)return v;if(/^\d$/.test(k)){if(last==='0')return v.slice(0,-1)+k;if(last==='-0')return v.slice(0,-1)+k;return v+k}if(k==='−')return last===''?v+'-':v;if(k===',')return(last===''||last==='-')?v:v+',';return v},tex(v){return v===''?'':v.split(',').map(s=>s===''?SQ:s==='-'?'-'+SQ:s).join(',\\ ')},ok(v){return /^-?\d+(,-?\d+)*$/.test(v)}},
+// sgn：増減表の f'(x) の符号（＋・−・0）、arr：f(x) の矢印（↗・↘）
+sgn:{keys:['+','−','0','clr','next'],press(v,k){return k==='+'?'+':k==='−'?'-':k==='0'?'0':v},tex(v){return v===''?'':v},ok(v){return /^[+\-0]$/.test(v)}},
+arr:{keys:['↗','↘','clr','next'],press(v,k){return k==='↗'||k==='↘'?k:v},tex(v){return v==='↗'?'\\nearrow':v==='↘'?'\\searrow':''},ok(v){return v==='↗'||v==='↘'}},
 fac:{keys:['7','8','9','4','5','6','1','2','3','0','^','・','⌫','clr','next'],
  press(v,k){const seg=v.split('・').pop();if(v.length>=18)return v;if(/^\d$/.test(k))return v+k;if(k==='^')return(seg===''||seg.includes('^'))?v:v+'^';if(k==='・')return(v===''||/[\^・]$/.test(v))?v:v+'・';return v},
  tex(v){if(v==='')return '';return v.split('・').map(s=>{if(s==='')return SQ;const[b,e]=s.split('^');return(b===''?SQ:b)+(e===undefined?'':'^{'+(e===''?SQ:e)+'}')}).join('\\cdot ')},
@@ -92,6 +98,7 @@ function sqIssues(u){const r=[];
  if((u.br&&u.aw==='1')||(u.dr&&u.cw==='1'))r.push('$\\sqrt{\\ \\ }$ の前の 1 は書きません。');
  if(u.den&&u.cw==='1'&&!u.dr)r.push('分母の 1 は書きません。');
  if(u.den&&gcd(u.a,u.c)>1)r.push('約分しましょう。');
+ if(u.dr&&!u.br&&u.a%u.d===0&&u.a>0)r.push('分母の $\\sqrt{'+u.d+'}$ で約分できます（例：$\\dfrac{12}{\\sqrt{2}}=6\\sqrt{2}$）。');
  if(u.br&&u.dr&&gcd(u.b,u.d)>1)r.push('$\\sqrt{\\ \\ }$ の中どうしも約分できます。');
  if(/^0\d/.test(u.aw)||/^0\d/.test(u.cw))r.push('数の先頭に 0 は付けません。');
  return r}
@@ -102,12 +109,14 @@ function facCheck(v,N){const f=v.split('・').map(s=>{const[b,e]=s.split('^');re
  if(f.some(x=>x.ew!==undefined&&x.e<=1))return '指数の 1 は書きません（$7^1$ は $7$ と書きます）。';
  return ''}
 function checkField(f,v){
- if(f.type==='int'){const ok=+v===+f.ans;return{ok,why:ok?'':(f.why?f.why(+v):'')}}
+ if(f.type==='int'){const ok=+v===+f.ans;return{ok,why:ok?'':(typeof f.why==='function'?f.why(+v):(f.why||''))}}
  if(f.type==='sq'||f.type==='sqn'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))&&sgnOf(u)===sgnOf(w)){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}
   if(same(sq2(u),sq2(w)))return{ok:false,why:f.signWhy||'符号を確かめましょう。'};
   const a=(f.alt||[]).find(x=>same(sq2(u),x.v)&&sgnOf(u)===(x.s===undefined?1:x.s)*(u.a===0?0:1));if(a)return{ok:false,why:a.m};return{ok:false,why:typeof f.why==='function'?f.why(u):(f.why||'')}}
- if(f.type==='dec'){const x=+v,ok=Math.abs(x-+f.ans)<1e-9;return{ok,why:ok?'':(f.why?f.why(x,v):'')}}
- if(f.type==='fa'){const ok=v===f.ans;return{ok,why:ok?'':(f.why?f.why(v):'')}}
+ if(f.type==='dec'){const x=+v,ok=Math.abs(x-+f.ans)<1e-9;return{ok,why:ok?'':(typeof f.why==='function'?f.why(x,v):(f.why||''))}}
+ if(f.type==='xs'){const a=v.split(',').map(Number),b=f.ans.split(',').map(Number),sa=[...a].sort((x,y)=>x-y).join(),sb=[...b].sort((x,y)=>x-y).join(),ok=sa===sb;return{ok,why:ok?'':(typeof f.why==='function'?f.why(a,b):(f.why||''))}}
+ if(f.type==='sgn'||f.type==='arr'){const ok=v===f.ans;return{ok,why:ok?'':(f.why||'')}}
+ if(f.type==='fa'){const ok=v===f.ans;return{ok,why:ok?'':(typeof f.why==='function'?f.why(v):(f.why||''))}}
  if(f.type==='fac'){const w=facCheck(v,f.N);return{ok:!w,why:w}}
  return{ok:false,why:''}}
 
@@ -130,10 +139,10 @@ function renderEntry(res){const q=qs[qi],num=q.kind==="num",box=$("#fields");
  else{box.className="fields"+(locked?" readonly":"");box.style.setProperty("--nf",q.cols||q.fields.length);box.innerHTML=q.fields.map((f,i)=>fieldBtn(q,i,res)).join("")}
  const pv=$("#preview");if(q.preview){pv.className="preview";pv.innerHTML=KX(previewTeX(q))}else pv.className="preview hidden";
  if(!locked)buildInputKeys()}
-const KL={"sin":"sin","cos":"cos","tan":"tan","1/tan":"<span class='fracKey' style='font-size:1rem'>1/tan</span>",".":"<span class='dotKey'>.</span><span class='keySub'>小数点</span>","⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
+const KL={",":"<span style='font-size:1.4rem'>,</span><span class='keySub'>区切り</span>","+":"<span style='font-size:1.4rem'>＋</span>","0":"0","↗":"<span style='font-size:1.6rem'>↗</span>","↘":"<span style='font-size:1.6rem'>↘</span>","sin":"sin","cos":"cos","tan":"tan","1/tan":"<span class='fracKey' style='font-size:1rem'>1/tan</span>",".":"<span class='dotKey'>.</span><span class='keySub'>小数点</span>","⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
 const KA={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ","√":"ルート","/":"分数","^":"累乗","・":"かける","−":"マイナス"};
 function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2,full=ks.length%3===1;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+(["sin","cos","tan","1/tan"].includes(k)?" fnKey":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'"+(k==="next"&&full?" style='grid-column:1/-1'":"")+">"+(KL[k]||k)+"</button>").join("")}
-function showQ(){const q=qs[qi],isNum=q.kind==="num";locked=false;vals=isNum?q.fields.map(()=>""):[""];active=0;order=isNum?[]:(q.fixed?[...q.options]:shuffle(q.options));$("#qnum").textContent=(qi+1)+" / "+qs.length+"　"+q.label+"（"+q.points+"点）";$("#scoreNow").textContent=score+" / 10点";$("#qbar").style.width=(qi/qs.length*100)+"%";$("#question").innerHTML="<div class='lead'>"+tx(q.lead)+"</div>"+(q.fig||"")+(q.sub?"<p class='sub'>"+tx(q.sub)+"</p>":"")+(q.memo?"<p class='memoHint'>"+tx("メモの使い方："+q.memo)+"</p>":"");$("#fb").className="feedback hidden";$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示";$("#inputKeys").classList.toggle("hidden",!isNum);$("#keyToggle").classList.toggle("hidden",!isNum);$("#clearInputBtn").classList.toggle("hidden",!isNum);$("#ansBtn").classList.remove("hidden");$("#nextQBtn").classList.add("hidden");setMsg("");renderEntry();resetMemo();scrollTo({top:0,behavior:"smooth"})}
+function showQ(){const q=qs[qi],isNum=q.kind==="num";locked=false;vals=isNum?q.fields.map(()=>""):[""];active=0;order=isNum?[]:(q.fixed?[...q.options]:shuffle(q.options));$("#qnum").textContent=(qi+1)+" / "+qs.length+"　"+q.label+"（"+q.points+"点）";$("#scoreNow").textContent=score+" / "+totalPts()+"点";$("#qbar").style.width=(qi/qs.length*100)+"%";$("#question").innerHTML="<div class='lead'>"+tx(q.lead)+"</div>"+(q.fig||"")+(q.sub?"<p class='sub'>"+tx(q.sub)+"</p>":"")+(q.memo?"<p class='memoHint'>"+tx("メモの使い方："+q.memo)+"</p>":"");$("#fb").className="feedback hidden";$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示";$("#inputKeys").classList.toggle("hidden",!isNum);$("#keyToggle").classList.toggle("hidden",!isNum);$("#clearInputBtn").classList.toggle("hidden",!isNum);$("#ansBtn").classList.remove("hidden");$("#nextQBtn").classList.add("hidden");setMsg("");renderEntry();resetMemo();scrollTo({top:0,behavior:"smooth"})}
 function pressKey(k){const q=qs[qi];if(locked||q.kind!=="num")return;setMsg("");const f=q.fields[active],ty=T[f.type];let v=vals[active];
  if(k==="⌫")v=v.slice(0,-1);else if(k==="clr")v="";else if(k==="next"){active=(active+1)%vals.length;renderEntry();return}
  else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":k==="."?"小数点は1つだけ入力できます。":"これ以上は入力できません。");v=nv}
@@ -155,11 +164,12 @@ function answer(){if(locked)return;const q=qs[qi];
  else if(q.preview)h+="<br>あなたの答え："+ansTeX(q,vals)+(res.every(Boolean)?"":"<br>正しい答え："+ansTeX(q,q.fields.map(x=>x.ans)))+(whys.length?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<br><span class='why'>"+tx(extra)+"</span>":"");
  else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]||q.grade?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>"+(q.grade&&whys.length&&!res.every(Boolean)?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<span class='why'>"+tx(extra)+"</span>":"");
  h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;
- $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / 10点"}
+ $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / "+totalPts()+"点"}
 function nextQ(){qi++;if(qi>=qs.length)finish();else showQ()}
 function grade(r){return r>=80?"S":r>=60?"A":r>=30?"B":"C"}
 function code(){return META.code+"-"+((score+1)*137+attempt*29+D.sets.indexOf(activeSet)*17)}
-function finish(){$("#quiz").classList.add("hidden");$("#result").classList.remove("hidden");const now=new Date(),rate=score*10;$("#big").textContent=score+" / 10 点";$("#rn").textContent=st.name;$("#rcn").textContent=st.cls+"　"+st.no+"番";$("#rr").textContent=rate+"%";const g=grade(rate);$("#rg").textContent=g;$("#sGuide").textContent=g==="S"?"S評価です。この単元の授業プリントは提出免除の対象です。":"S評価は得点率80％以上です。もう一度挑戦できます。";$("#ra").textContent=attempt+" 回目";$("#rt").textContent=now.toLocaleString("ja-JP");$("#setView").textContent=SET;$("#rcode").textContent=code();$("#review").innerHTML=hist.map(h=>"<p><b>"+h.label+"</b> "+h.mark+"（"+h.earned+" / "+h.q.points+"点）<br>あなたの答え："+ansText(h.q,h.y)+"<br>正解："+ansText(h.q,h.q.kind==="choice"?h.q.ans:h.q.fields.map(x=>x.ans))+"</p>").join("");window.scrollTo({top:$("#result").offsetTop-10,behavior:"smooth"})}
+function totalPts(){return META.legacyRate?10:qs.reduce((t,q)=>t+q.points,0)}
+function finish(){$("#quiz").classList.add("hidden");$("#result").classList.remove("hidden");const now=new Date(),TOT=totalPts(),rate=META.legacyRate?score*10:Math.round(score/TOT*100);$("#big").textContent=score+" / "+TOT+" 点";$("#rn").textContent=st.name;$("#rcn").textContent=st.cls+"　"+st.no+"番";$("#rr").textContent=rate+"%";const g=grade(rate);$("#rg").textContent=g;$("#sGuide").textContent=g==="S"?"S評価です。この単元の授業プリントは提出免除の対象です。":"S評価は得点率80％以上です。もう一度挑戦できます。";$("#ra").textContent=attempt+" 回目";$("#rt").textContent=now.toLocaleString("ja-JP");$("#setView").textContent=SET;$("#rcode").textContent=code();$("#review").innerHTML=hist.map(h=>"<p><b>"+h.label+"</b> "+h.mark+"（"+h.earned+" / "+h.q.points+"点）<br>あなたの答え："+ansText(h.q,h.y)+"<br>正解："+ansText(h.q,h.q.kind==="choice"?h.q.ans:h.q.fields.map(x=>x.ans))+"</p>").join("");window.scrollTo({top:$("#result").offsetTop-10,behavior:"smooth"})}
 $("#startBtn").addEventListener("click",start);$("#showBtn").addEventListener("click",revealR);$("#nextRBtn").addEventListener("click",nextR);$("#quizBtn").addEventListener("click",startQ);$("#ansBtn").addEventListener("click",answer);$("#nextQBtn").addEventListener("click",nextQ);$("#retryBtn").addEventListener("click",()=>{$("#result").classList.add("hidden");$("#quizIntro").classList.remove("hidden")});
 $("#inputKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pressKey(b.dataset.k)});$("#fields").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||locked)return;active=Number(b.dataset.f);setMsg("");renderEntry()});$("#choiceBox").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||locked)return;vals[0]=b.dataset.c;setMsg("");renderEntry()});$("#clearInputBtn").onclick=()=>{if(locked)return;vals=vals.map(()=>"");active=0;setMsg("");renderEntry()};$("#keyToggle").onclick=()=>{keysVisible=!keysVisible;$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示"};
 document.querySelectorAll("[data-tex]").forEach(el=>{el.innerHTML=KX(el.dataset.tex)});
@@ -210,6 +220,23 @@ function semiFig(o){const W=300,H=172,ox=150,oy=140,s=100/o.R,X=x=>ox+x*s,Y=y=>o
 // 三角比の表の値（小数第5位を四捨五入）
 function tv(f,d){const r=d*Math.PI/180,v=f==="s"?Math.sin(r):f==="c"?Math.cos(r):Math.tan(r);return (Math.round(v*1e4)/1e4).toFixed(4)}
 function tableEx(angles){return "<table class='trigT tbl'><tr><th>"+KX("\\theta")+"</th><th>"+KX("\\sin\\theta")+"</th><th>"+KX("\\cos\\theta")+"</th><th>"+KX("\\tan\\theta")+"</th></tr>"+angles.map(a=>"<tr><td>"+a+"°</td><td>"+tv("s",a)+"</td><td>"+tv("c",a)+"</td><td>"+tv("t",a)+"</td></tr>").join("")+"</table>"}
+// ---- 一般の三角形（正弦定理・余弦定理）。o={B,C:角（度）, ang:{A:"TeX",…}, side:{a:"TeX",…}, circ:true（外接円）, hl:{a:色}} ----
+// B を左下、C を右下に置き，辺 BC の長さを 1 として A の位置を決める
+function triAB(o){const r=Math.PI/180,Bv=o.B*r,Cv=o.C*r,Av=Math.PI-Bv-Cv,c=Math.sin(Cv)/Math.sin(Av);
+ let P={B:[0,0],C:[1,0],A:[c*Math.cos(Bv),c*Math.sin(Bv)]};const xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]);
+ let mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);let cen=null,R=0;
+ if(o.circ){R=1/(2*Math.sin(Av));cen=[0.5,0.5/Math.tan(Av)];mnx=Math.min(mnx,cen[0]-R);mxx=Math.max(mxx,cen[0]+R);mny=Math.min(mny,cen[1]-R);mxy=Math.max(mxy,cen[1]+R)}
+ const s=230/Math.max(mxx-mnx,(mxy-mny)*1.1),m=34,W=(mxx-mnx)*s+2*m,H=(mxy-mny)*s+2*m,T=p=>[(p[0]-mnx)*s+m,(mxy-p[1])*s+m];
+ const a=T(P.A),b=T(P.B),cc=T(P.C),g=[(a[0]+b[0]+cc[0])/3,(a[1]+b[1]+cc[1])/3],V={A:a,B:b,C:cc};
+ let svg="";if(cen){const q=T(cen);svg+="<circle cx='"+F1(q[0])+"' cy='"+F1(q[1])+"' r='"+F1(R*s)+"' fill='none' stroke='#1d4ed8' stroke-width='1.6'/><circle cx='"+F1(q[0])+"' cy='"+F1(q[1])+"' r='3' fill='#1d4ed8'/>"+ln(q,a,"#1d4ed8",1.6,1)}
+ svg+=poly([a,b,cc]);const hl=o.hl||{};const SD={a:["B","C"],b:["C","A"],c:["A","B"]};for(const k in hl){const[p,q]=SD[k];svg+=ln(V[p],V[q],hl[k],5)}
+ const lab=[];["A","B","C"].forEach(k=>{const v=V[k],u=U2(g,v);lab.push([v[0]+u[0]*16,v[1]+u[1]*16,"\\mathrm{"+k+"}"])});
+ for(const k in (o.ang||{})){const v=V[k],others=["A","B","C"].filter(x=>x!==k),u1=U2(v,V[others[0]]),u2=U2(v,V[others[1]]);const R2=20;svg+=arc(v,u1,u2,R2);const bi=U2([0,0],[u1[0]+u2[0],u1[1]+u2[1]]);lab.push([v[0]+bi[0]*(R2+16),v[1]+bi[1]*(R2+16),o.ang[k]])}
+ for(const k in (o.side||{})){const[p,q]=SD[k],mm=[(V[p][0]+V[q][0])/2,(V[p][1]+V[q][1])/2],e=U2(V[p],V[q]);let nn=[-e[1],e[0]];if((mm[0]-g[0])*nn[0]+(mm[1]-g[1])*nn[1]<0)nn=[-nn[0],-nn[1]];lab.push([mm[0]+nn[0]*15,mm[1]+nn[1]*15,o.side[k],hl[k]||""])}
+ if(cen){const q=T(cen);lab.push([q[0]+10,q[1]+12,"\\mathrm{O}","#1d4ed8"]);lab.push([(q[0]+a[0])/2+10,(q[1]+a[1])/2,"R","#1d4ed8"])}
+ return cfig(W,H,svg,lab)}
+// 3辺の長さ（数）から角 B, C を求めて描く
+function triABC(a,b,c,o){const r=180/Math.PI,B=Math.acos((a*a+c*c-b*b)/(2*a*c))*r,C=Math.acos((a*a+b*b-c*c)/(2*a*b))*r;return triAB(Object.assign({B,C},o))}
 
 // ===== 数学I 3学期02 三角比の利用（確認テスト2・プリント402） =====
 const META={set:"M1-3-02-TRIGAPP",code:"E3-02"};
@@ -239,12 +266,12 @@ function elevFig(named){const E=[40,150],T=[262,22];let s=ln([20,150],[285,150],
  return cfig(300,175,s,[[40,165,"\\text{目}",""],[200,163,"\\text{水平}",""],[118,58,"\\text{見上げる方向}",""],[108,132,named?"\\text{仰角}":"?",named?"#c2410c":""]])}
 const D={cards:[
 ["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で，$\\mathrm{BC}=a,\\ \\mathrm{CA}=b,\\ \\mathrm{AB}=c$ とします。$a$ と $b$ を，$c$ と $A$ で表しなさい。"+abcFig(),"$a=c\\sin A,\\quad b=c\\cos A$<br>（$\\sin A=\\dfrac{a}{c}$ の両辺に $c$ をかけます）"+abcFig(1)],
-["同じ三角形で，$a$ を $b$ と $A$ で表しなさい。"+abcFig(),"$a=b\\tan A$<br>（$\\tan A=\\dfrac{a}{b}$ の両辺に $b$ をかけます）"+abcFig(1)],
+["$\\angle\\mathrm{C}=90^\\circ$ の直角三角形 ABC で，$\\mathrm{BC}=a,\\ \\mathrm{CA}=b$ とします。$a$ を $b$ と $A$ で表しなさい。"+abcFig(),"$a=b\\tan A$<br>（$\\tan A=\\dfrac{a}{b}$ の両辺に $b$ をかけます）"+abcFig(1)],
 ["三角比の表で，$\\sin15^\\circ$ の値を読みなさい。"+tableEx([14,15,16]),"15° の行の sin の列を読んで，$\\sin15^\\circ=0.2588$ です。"],
 ["下の図の ? の角を何といいますか。"+elevFig(0),"<b>仰角</b>といいます。水平の方向から見上げた角です。（見下ろした角は<b>俯角</b>といいます）"+elevFig(1)],
 ["傾斜角 15° の坂道を 400 m 進んだとき，標高（BC）を求める式を立てなさい。"+slopeFig(15,400,1),"$\\mathrm{BC}=\\mathrm{AB}\\sin15^\\circ=400\\sin15^\\circ$<br>（水平方向は $\\mathrm{AC}=400\\cos15^\\circ$）"],
 ["木の高さを，見上げる角を使って求めるとき，最後に何を忘れずに足しますか。"+treeFig(35,10,1.6,1),"<b>目の高さ</b>を足します。$\\mathrm{BP}=\\mathrm{BC}+\\mathrm{CP}$（CP が目の高さ）"],
-["103.52 を小数第1位で四捨五入しなさい。また，8.602 を小数第2位で四捨五入しなさい。","103.52 → <b>104</b>　　8.602 → <b>8.6</b>"]],
+["103.52 を小数第1位で四捨五入しなさい。また，8.602 を小数第2位で四捨五入しなさい。","103.52 は小数第1位が 5 なので切り上げて　→ <b>104</b><br>8.602 は小数第2位が 0 なので切り捨てて　→ <b>8.6</b>"]],
 sets:[{id:"A",th:15,L:400,al:35,d:10,h:1.6},{id:"B",th:20,L:300,al:40,d:12,h:1.5},{id:"C",th:10,L:500,al:50,d:8,h:1.6},{id:"D",th:25,L:200,al:28,d:15,h:1.5}]};
 // 1万倍した整数で計算して、四捨五入の誤差を出さない
 const T4=(f,a)=>Math.round(+tv(f,a)*1e4);
@@ -264,6 +291,8 @@ function buildQs(s){const c=calc(s),th=s.th,al=s.al;
   explain:treeFig(al,s.d,s.h,1)+"右の図において<div class='eqLine'>$\\mathrm{BC}=\\mathrm{AC}\\tan"+al+"^\\circ="+s.d+"\\times"+tv("t",al)+"="+ds(c.bc)+"$</div>木の高さ BP は<div class='eqLine'>$\\mathrm{BP}=\\mathrm{BC}+\\mathrm{CP}="+ds(c.bc)+"+"+s.h+"="+ds(c.bpRaw)+"\\fallingdotseq"+c.bp+"$</div>答　"+c.bp+" m"};
  return[q1,q2]}
 
+// 前に作った10本は，得点率を今までどおり「得点×10」で計算する
+META.legacyRate=true;
 // ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
 // ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
 // ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
