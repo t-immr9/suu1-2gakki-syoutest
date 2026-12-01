@@ -26,6 +26,7 @@ table.zg{border-collapse:collapse;width:100%;max-width:600px;margin:6px auto;tab
 .prevBox{margin:8px 0;padding:6px 8px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc;font-size:.85rem;max-width:100%;overflow-x:auto}.prevBox .pvT{font-weight:700;color:#475569;margin-bottom:4px;font-size:.82rem}.prevBox .pvTxt{line-height:1.6}
 table.zg.pv{max-width:440px;margin:2px auto;font-size:.82rem}table.zg.pv th,table.zg.pv td{padding:2px 1px;height:1.9em}table.zg.pv td.fix{font-size:.78rem}table.zg.pv .pvv{display:inline-block;min-width:.6em}table.zg.pv .katex{font-size:1em}
 .ladder{border-collapse:collapse;margin:4px 0 4px 1.4em}.ladder td{padding:0 6px;font-family:"Times New Roman",serif;font-size:1.1rem;line-height:1.5}.ladder td.lp{text-align:right}.ladder td.lb2{border-left:2px solid #334155;border-bottom:2px solid #334155}.ladder td.lr{padding-left:8px}
+/* 2026-12-01 */.prompt .katex .base:has(.mfrac),.answer .katex .base:has(.mfrac){margin:.45em 0}
 </style></head><body>
 <header><div class="wrap"><h1>数学I　三角比の利用</h1><p>Active Recall + 確認小テスト</p></div></header><main class="wrap">
 <section class="card" id="start"><h2>開始前の入力</h2><div class="grid"><div><label for="name">氏名</label><input id="name" placeholder="例：千葉 太郎"></div><div><label for="cls">クラス</label><select id="cls"><option value="">選択してください</option><option>M</option><option>E</option><option>I</option><option>C</option></select></div><div><label for="no">番号</label><input id="no" inputmode="numeric" placeholder="例：12"></div></div><div class="btnrow"><button class="btn primary" id="startBtn">開始する</button></div></section>
@@ -132,7 +133,7 @@ function chooseSet(){if(!deck.length){deck=[0,1,2,3];for(let i=3;i>0;i--){const 
 function startQ(){attempt++;chooseSet();SET=META.set+"-"+activeSet.id;qs=buildQs(activeSet);qi=0;score=0;hist=[];$("#quizIntro").classList.add("hidden");$("#quiz").classList.remove("hidden");showQ()}
 function setMsg(t){$("#inputMsg").innerHTML=t?tx(t):""}
 function texOf(q,i,v){return T[q.fields[i].type].tex(v)}
-function fieldBtn(q,i,res){const f=q.fields[i],t=texOf(q,i,vals[i]);return "<button type='button' class='field"+(f.type!=='int'?" tall":"")+(!locked&&i===active?" on":"")+(res?(res[i]?" good":" bad"):"")+"' data-f='"+i+"' aria-label='"+esc(f.name)+"'><span class='fl'>"+tx(f.lab)+"</span><span class='fv'>"+KX(t||(i===active&&!locked?SQ:SQG))+(f.unit?"<span class='fu'>"+f.unit+"</span>":"")+"</span></button>"}
+function fieldBtn(q,i,res){const f=q.fields[i],t=texOf(q,i,vals[i]);return "<button type='button' class='field"+(f.type!=='int'?" tall":"")+(!locked&&i===active?" on":"")+(res?(res[i]?" good":" bad"):"")+"' data-f='"+i+"' aria-label='"+esc(f.name)+"'><span class='fl'>"+tx(f.lab)+"</span><span class='fv'>"+KX((t||(i===active&&!locked?SQ:SQG))+(f.unit==="°"?"^\\circ":""))+(f.unit&&f.unit!=="°"?"<span class='fu'>"+f.unit+"</span>":"")+"</span></button>"}
 function previewTeX(q){return q.preview(vals.map((v,i)=>texOf(q,i,v)||(i===active&&!locked?SQ:SQG)))}
 function renderEntry(res){const q=qs[qi],num=q.kind==="num",box=$("#fields");
  if(!num){box.className="fields hidden";$("#preview").className="preview hidden";$("#choiceBox").classList.remove("hidden");$("#choiceBox").innerHTML=order.map(c=>"<button type='button' class='choiceBtn"+(vals[0]===c?(res?(res[0]?" good":" bad"):" on"):"")+(res&&!res[0]&&c===q.ans[0]?" good":"")+"' data-c='"+esc(c)+"'"+(locked?" disabled":"")+">"+esc(c)+"</button>").join("");return}
@@ -170,7 +171,7 @@ function answer(){if(locked)return;const q=qs[qi];
  if(q.kind==="choice")h+="<br>あなたの答え："+esc(vals[0])+(res[0]?"":"<br>正しい答え："+esc(q.ans[0]));
  else if(q.preview)h+="<br>あなたの答え："+ansTeX(q,vals)+(res.every(Boolean)?"":"<br>正しい答え："+ansTeX(q,q.fields.map(x=>x.ans)))+(whys.length?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<br><span class='why'>"+tx(extra)+"</span>":"");
  else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]||q.grade?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>"+(q.grade&&whys.length&&!res.every(Boolean)?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<span class='why'>"+tx(extra)+"</span>":"");
- h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;
+ h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;requestAnimationFrame(()=>setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60));
  $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / "+totalPts()+"点"}
 function nextQ(){qi++;if(qi>=qs.length)finish();else showQ()}
 function grade(r){return r>=80?"S":r>=60?"A":r>=30?"B":"C"}
